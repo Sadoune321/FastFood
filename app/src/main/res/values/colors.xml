@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="launcher_bg">#FFE0F9FE</color>
+    <color name="bg_app">#FFF5F4F1</color>
+    <color name="bg_card">#FFFFFFFF</color>
+    <color name="border_card">#FFE5E2DC</color>
+    <color name="accent_red">#FFC42B22</color>
+    <color name="accent_red_dark">#FFA32018</color>
+    <color name="accent_red_tint">#FFFCECEB</color>
+    <color name="accent_red_border">#FFE8B8B5</color>
+    <color name="pill_dark">#FF1A1A1A</color>
+    <color name="pill_container">#FFECEAE4</color>
+    <color name="text_primary">#FF181818</color>
+    <color name="text_secondary">#FF6E6C68</color>
+    <color name="text_muted">#FF9A9791</color>
+    <color name="input_bg">#FFFAF9F7</color>
+    <color name="input_border">#FFDEDAD3</color>
+    <color name="divider">#FFECE9E3</color>
+    <color name="success_green">#FF1F7A3F</color>
+</resources>

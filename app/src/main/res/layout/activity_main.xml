@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_app"
+    android:orientation="vertical"
+    tools:context=".MainActivity">
+
+    <!-- Top Brand + Dark Mode Toggle + Language Bar (FR | عربي) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="6dp">
+
+        <LinearLayout
+            android:id="@+id/tvTopBrandBadge"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_logo_frame"
+                android:clipToOutline="true"
+                android:contentDescription="@string/logo_content_desc"
+                android:scaleType="centerCrop"
+                android:src="@drawable/app_logo" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/restaurant_title"
+                android:textColor="@color/accent_red"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Black / Light Mode Toggle -->
+        <TextView
+            android:id="@+id/btnToggleDarkMode"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_button_outline"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="@string/mode_dark_short"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <!-- Language Switcher (FR | عربي) — fixed LTR container so FR/AR tabs never jump positions -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_segment_container"
+            android:layoutDirection="ltr"
+            android:orientation="horizontal"
+            android:padding="3dp">
+
+            <TextView
+                android:id="@+id/btnLangFr"
+                android:layout_width="42dp"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_segment_selected"
+                android:gravity="center"
+                android:text="@string/lang_fr"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnLangAr"
+                android:layout_width="46dp"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="@string/lang_ar"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 03 Application Parts -->
+    <FrameLayout
+        android:id="@+id/screenContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <include
+            android:id="@+id/screenPart1Goods"
+            layout="@layout/view_part1_goods" />
+
+        <include
+            android:id="@+id/screenPart2Purchases"
+            layout="@layout/view_part2_purchases"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/screenPart3Sales"
+            layout="@layout/view_part3_sales"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Persistent 3-Part Bottom Navigation Bar -->
+    <LinearLayout
+        android:id="@+id/bottomNavContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/bg_card"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_card" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp">
+
+            <TextView
+                android:id="@+id/navTab1"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginHorizontal="3dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:paddingHorizontal="4dp"
+                android:text="@string/nav_part1_goods"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/navTab2"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginHorizontal="3dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:paddingHorizontal="4dp"
+                android:text="@string/nav_part2_purchases"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/navTab3"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginHorizontal="3dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:paddingHorizontal="4dp"
+                android:text="@string/nav_part3_sales"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

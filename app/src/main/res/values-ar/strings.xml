@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Le bon coin</string>
+    <string name="restaurant_title">Le bon coin</string>
+    <string name="lang_fr">FR</string>
+    <string name="lang_ar">عربي</string>
+    <string name="logo_content_desc">شعار المطعم</string>
+    <string name="mode_dark_short">☾ داكن</string>
+    <string name="mode_light_short">☀ فاتح</string>
+
+    <!-- Bottom Navigation (03 Parties) -->
+    <string name="nav_part1_goods">1 - السلع</string>
+    <string name="nav_part2_purchases">2 - مشتريات الخدمة</string>
+    <string name="nav_part3_sales">3 - المبيعات والتذكرة</string>
+
+    <!-- PART 1: Marchandises -->
+    <string name="title_part1_goods">1 - سلع بداية الخدمة</string>
+    <string name="subtitle_part1_goods">صناديق الخبز البلاستيكية (تشيز 9، فرنسي 9، مطلوع 20)، اللحم والكريات، والخضر</string>
+
+    <string name="section_breads">الخبز بالصندوق البلاستيكي (بدون كرتون)</string>
+    <string name="label_plastic_cases_fmt">صناديق (%1$d حبة)</string>
+    <string name="label_price_per_case">سعر الصندوق</string>
+    <string name="label_units_count">العدد (حبة)</string>
+    <string name="label_price_per_unit">سعر الحبة</string>
+
+    <string name="section_meat_boules">اللحم المفروم (كغ) وعدد الكريات</string>
+    <string name="label_meat_kg">اللحم (كغ)</string>
+    <string name="label_boules_from_kg">عدد الكريات</string>
+    <string name="label_price_per_kg">السعر للكيلو</string>
+
+    <string name="section_veggies_marini">الخضر والدجاج المتبل والسلع الإضافية</string>
+    <string name="label_weight_kg">الوزن (كغ)</string>
+
+    <string name="hint_plastic_case_fmt">%1$d في الصندوق ← المجموع: %2$s · المباع: %3$s · المتبقي: %4$s · التكلفة: %5$s</string>
+    <string name="hint_custom_case_fmt">%1$d في الصندوق ← المجموع: %2$s · التكلفة: %3$s</string>
+    <string name="hint_unity_stock_fmt">المخزون: %1$s · التكلفة: %2$s</string>
+    <string name="hint_meat_summary_fmt">معدل %1$d غ للكرية · المستهلك: %2$d · المتبقي: %3$d كرية · التكلفة: %4$s</string>
+    <string name="hint_meat_no_boules_fmt">المستهلك: %1$d كرية · التكلفة: %2$s</string>
+    <string name="hint_marini_summary_fmt">المستهلك: %1$s · المتبقي: %2$s · التكلفة: %3$s</string>
+    <string name="hint_weight_cost_fmt">المخزون: %1$s · التكلفة: %2$s</string>
+
+    <string name="btn_add_custom_good">+ إضافة سلعة جديدة</string>
+    <string name="dialog_add_good_title">إضافة سلعة جديدة</string>
+    <string name="label_good_name">اسم السلعة</string>
+    <string name="hint_good_name">مثال: بيض، جبن، زيت، بصل...</string>
+    <string name="label_good_unit_type">نوع الوحدة</string>
+    <string name="unit_type_kg">وزن (كغ)</string>
+    <string name="unit_type_unity">بالحبة</string>
+    <string name="unit_type_case9">صندوق (9)</string>
+
+    <string name="label_part1_total_cost">إجمالي تكلفة سلع البداية</string>
+    <string name="btn_save_goods">حفظ السلع</string>
+    <string name="msg_goods_saved">تم حفظ السلع بنجاح (الحفظ التلقائي مفعل).</string>
+
+    <!-- Goods Names -->
+    <string name="goods_cheese_bread">خبز تشيز</string>
+    <string name="goods_french_bread">خبز فرنسي</string>
+    <string name="goods_matlou3">مطلوع</string>
+    <string name="goods_meat">لحم مفروم</string>
+    <string name="goods_lettuce">خس</string>
+    <string name="goods_potato">بطاطا</string>
+    <string name="goods_tomato">طماطم</string>
+    <string name="goods_marini">دجاج ماريني</string>
+
+    <!-- PART 2: Achats pendant le service -->
+    <string name="title_part2_purchases">2 - مشتريات أثناء الخدمة</string>
+    <string name="subtitle_part2_purchases">ياغورت طبيعي، توابل، صلصات وأي مشتريات يضيفها المستخدم خلال الخدمة</string>
+    <string name="section_predefined_purchases">المواد والصلصات المشتراة أثناء الخدمة</string>
+    <string name="section_custom_purchases">مشتريات أخرى مضافة من المستخدم</string>
+    <string name="no_custom_purchases">لا توجد مشتريات إضافية أخرى خلال هذه الخدمة.</string>
+    <string name="btn_add_custom_purchase">+ إضافة مشترى آخر</string>
+    <string name="label_purchase_qty">الكمية</string>
+    <string name="label_purchase_unit_price">سعر الوحدة</string>
+    <string name="purchase_line_cost_fmt">المجموع: %1$s</string>
+    <string name="label_part2_total_cost">إجمالي مشتريات الخدمة</string>
+    <string name="btn_save_purchases">حفظ المشتريات</string>
+    <string name="msg_purchases_saved">تم حفظ مشتريات الخدمة بنجاح.</string>
+
+    <!-- Predefined Service Purchase Names -->
+    <string name="purchase_yaourt_naturel">ياغورت طبيعي</string>
+    <string name="purchase_spices">توابل</string>
+    <string name="purchase_mayonnaise">مايونيز</string>
+    <string name="purchase_ketchup">كاتشب</string>
+    <string name="purchase_barbecue_sauce">صلصة باربيكيو</string>
+
+    <!-- Add Custom Purchase / Item Dialogs -->
+    <string name="dialog_add_purchase_title">إضافة مشترى أثناء الخدمة</string>
+    <string name="label_extra_name">اسم المادة</string>
+    <string name="hint_extra_name">مثال: جبن، بيض، أكياس...</string>
+    <string name="label_quantity">الكمية</string>
+    <string name="label_unit_price_da">سعر الوحدة (د.ج)</string>
+    <string name="hint_extra_price">مثال: 150</string>
+    <string name="btn_add">إضافة</string>
+    <string name="btn_cancel">إلغاء</string>
+    <string name="btn_close">إغلاق</string>
+    <string name="err_enter_item_name">يرجى إدخال الاسم</string>
+    <string name="err_invalid_qty">كمية غير صالحة</string>
+    <string name="err_invalid_price">سعر غير صالح</string>
+
+    <!-- PART 3: Foods (+ under each food), Custom Foods & End of Service Ticket -->
+    <string name="title_part3_sales">3 - مبيعات الخدمة</string>
+    <string name="subtitle_part3_sales">اضغط على علامة + أسفل كل وجبة مباعة · تذكرة وتقرير PDF عند نهاية الخدمة</string>
+    <string name="label_live_items_sold_fmt">عدد المبيعات: %1$d</string>
+    <string name="label_live_revenue">مدخول المبيعات الحالي</string>
+    <string name="section_meals">الوجبات والسندويشات</string>
+    <string name="section_juices">المشروبات</string>
+    <string name="btn_add_custom_food">+ إضافة وجبة أو مشروب جديد</string>
+    <string name="dialog_add_food_title">إضافة وجبة أو مشروب</string>
+    <string name="label_food_name">اسم الوجبة أو المشروب</string>
+    <string name="hint_food_name">مثال: طاكوس، شاورما، ماء...</string>
+    <string name="label_food_category">الصنف</string>
+    <string name="cat_food_meal">وجبة / سندويش</string>
+    <string name="cat_food_drink">مشروب</string>
+    <string name="label_food_bread_used">نوع الخبز المستهلك تلقائياً</string>
+    <string name="bread_none">بدون خبز</string>
+    <string name="sub_custom_food">وجبة مضافة</string>
+
+    <string name="food_sold_badge_fmt">المباع: %1$d · %2$s</string>
+    <string name="food_zero_sold">المباع: 0</string>
+    <string name="btn_end_service_ticket">إنهاء الخدمة — التذكرة وملف PDF</string>
+    <string name="btn_new_service_reset">خدمة جديدة (تصفير المبيعات ومشتريات الخدمة)</string>
+
+    <!-- Meals & Drinks -->
+    <string name="meal_frite_omelette">فريت أومليت</string>
+    <string name="sub_frite_omelette">مطلوع · جبن · سلطة</string>
+    <string name="meal_trois_fromages">ثلاثة أجبان</string>
+    <string name="sub_trois_fromages">خبز فرنسي · 3 أجبان</string>
+    <string name="meal_cheese_poulet">تشيز دجاج</string>
+    <string name="sub_cheese_poulet">خبز تشيز · ماريني</string>
+    <string name="meal_cheese_poulet_double">تشيز دجاج مضاعف</string>
+    <string name="sub_cheese_poulet_double">خبز تشيز · ماريني مضاعف</string>
+    <string name="meal_cheese_viande">تشيز لحم</string>
+    <string name="sub_cheese_viande">خبز تشيز · 1 كرية لحم</string>
+    <string name="meal_cheese_viande_double">تشيز لحم مضاعف</string>
+    <string name="sub_cheese_viande_double">خبز تشيز · 2 كريات لحم</string>
+    <string name="meal_poulet_marine">دجاج ماريني</string>
+    <string name="sub_poulet_marine">خبز فرنسي · ماريني</string>
+    <string name="meal_complet_viande">كومبلي لحم مفروم</string>
+    <string name="sub_complet_viande">خبز فرنسي · 2 كريات لحم</string>
+    <string name="juice_coca">كوكا صغيرة</string>
+    <string name="juice_fanta">فانتا</string>
+    <string name="juice_pepsi">بيبسي</string>
+    <string name="juice_seven_up">سفن أب</string>
+    <string name="juice_miranda">ميرندا</string>
+    <string name="sub_juice">مشروب</string>
+
+    <!-- End of Service Ticket & PDF -->
+    <string name="ticket_header_title">تذكرة نهاية الخدمة</string>
+    <string name="ticket_date_fmt">تاريخ الخدمة: %1$s</string>
+    <string name="ticket_sec1_goods">1 - سلع البداية والمخزون المتبقي</string>
+    <string name="ticket_sec2_purchases">2 - المشتريات أثناء الخدمة</string>
+    <string name="ticket_sec3_sales">3 - تفاصيل المبيعات (الوجبات والمشروبات)</string>
+    <string name="ticket_sec4_summary">4 - الحصيلة المالية للخدمة</string>
+
+    <string name="ticket_goods_case_detail_fmt">%1$s صندوق (%2$d في الصندوق) = %3$s · المباع: %4$s · المتبقي: %5$s</string>
+    <string name="ticket_goods_custom_case_fmt">%1$s صندوق (%2$d في الصندوق) = %3$s</string>
+    <string name="ticket_goods_unity_detail_fmt">الكمية: %1$s</string>
+    <string name="ticket_goods_meat_detail_fmt">%1$s (%2$d كرية) · المستهلك: %3$d · المتبقي: %4$d كرية</string>
+    <string name="ticket_goods_marini_detail_fmt">البداية: %1$s · المستهلك: %2$s · المتبقي: %3$s</string>
+    <string name="ticket_goods_weight_detail_fmt">كمية البداية: %1$s</string>
+
+    <string name="ticket_purchase_detail_fmt">الكمية: %1$s × %2$s</string>
+    <string name="ticket_no_sales_yet">لم يتم تسجيل أي مبيعات خلال هذه الخدمة.</string>
+    <string name="ticket_sale_detail_fmt">العدد: %1$d × %2$s</string>
+    <string name="ticket_sales_counts_fmt">الوجبات: %1$d · المشروبات: %2$d</string>
+
+    <string name="ticket_subtotal_goods">مجموع تكلفة السلع</string>
+    <string name="ticket_subtotal_purchases">مجموع مشتريات الخدمة</string>
+    <string name="ticket_subtotal_sales">إجمالي المبيعات (المدخول)</string>
+
+    <string name="ticket_row_sales">إجمالي المبيعات (المدخول الخام)</string>
+    <string name="ticket_row_service_purchases">المشتريات أثناء الخدمة</string>
+    <string name="ticket_row_net_cash">صافي الصندوق (المبيعات ناقص مشتريات الخدمة)</string>
+    <string name="ticket_row_initial_goods">تكلفة سلع البداية</string>
+    <string name="ticket_row_total_expenses">إجمالي كل المصاريف</string>
+    <string name="ticket_row_net_profit">صافي الربح النهائي</string>
+
+    <!-- PDF Table Column Headers & Buttons -->
+    <string name="pdf_col_item">المادة</string>
+    <string name="pdf_col_initial">البداية</string>
+    <string name="pdf_col_used">المستهلك</string>
+    <string name="pdf_col_remaining">المتبقي</string>
+    <string name="pdf_col_cost">التكلفة</string>
+    <string name="pdf_col_qty">الكمية</string>
+    <string name="pdf_col_unit_price">سعر الوحدة</string>
+    <string name="pdf_col_total">المجموع</string>
+    <string name="pdf_col_revenue">المدخول</string>
+
+    <string name="btn_export_send_pdf">تصدير وإرسال PDF (ماسنجر، واتساب...)</string>
+    <string name="btn_save_pdf_downloads">حفظ ملف PDF في الهاتف (التنزيلات)</string>
+    <string name="msg_pdf_saved_fmt">تم حفظ ملف PDF في التنزيلات: %1$s</string>
+    <string name="msg_pdf_error">تعذر إنشاء ملف PDF.</string>
+    <string name="btn_close_new_service">إغلاق وبدء خدمة جديدة</string>
+    <string name="dialog_reset_service_title">بدء خدمة جديدة؟</string>
+    <string name="dialog_reset_service_msg">سيتم تصفير عدادات المبيعات والمشتريات أثناء الخدمة استعداداً للخدمة القادمة.</string>
+    <string name="btn_confirm_reset">خدمة جديدة</string>
+    <string name="msg_new_service_started">تم بدء خدمة جديدة وتصفير العدادات!</string>
+
+    <!-- Units & Currency -->
+    <string name="currency_da_fmt">%1$s د.ج</string>
+    <string name="unit_kg_fmt">%1$s كغ</string>
+    <string name="unit_pieces_fmt">%1$s حبة</string>
+</resources>

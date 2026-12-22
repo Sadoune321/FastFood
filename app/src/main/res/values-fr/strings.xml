@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Le bon coin</string>
+    <string name="restaurant_title">Le bon coin</string>
+    <string name="lang_fr">FR</string>
+    <string name="lang_ar">عربي</string>
+    <string name="logo_content_desc">Logo Le bon coin</string>
+    <string name="mode_dark_short">☾ Noir</string>
+    <string name="mode_light_short">☀ Clair</string>
+
+    <!-- Bottom Navigation (03 Parties) -->
+    <string name="nav_part1_goods">1. Marchandises</string>
+    <string name="nav_part2_purchases">2. Achats service</string>
+    <string name="nav_part3_sales">3. Ventes &amp; Ticket</string>
+
+    <!-- PART 1: Marchandises -->
+    <string name="title_part1_goods">1. Marchandises de départ</string>
+    <string name="subtitle_part1_goods">Caisses plastiques (Cheese ×9, Français ×9, Matlou3 ×20), viande &amp; boules, légumes</string>
+
+    <string name="section_breads">Pains en caisse plastique (sans cartons)</string>
+    <string name="label_plastic_cases_fmt">Caisses (×%1$d)</string>
+    <string name="label_price_per_case">Prix / caisse</string>
+    <string name="label_units_count">Unités</string>
+    <string name="label_price_per_unit">Prix / unité</string>
+
+    <string name="section_meat_boules">Viande hachée (kg) &amp; Boules</string>
+    <string name="label_meat_kg">Viande (kg)</string>
+    <string name="label_boules_from_kg">Nb. de boules</string>
+    <string name="label_price_per_kg">Prix / kg</string>
+
+    <string name="section_veggies_marini">Légumes, Mariné &amp; Autres marchandises</string>
+    <string name="label_weight_kg">Poids (kg)</string>
+
+    <string name="hint_plastic_case_fmt">%1$d pains/caisse → Total : %2$s · Vendu : %3$s · Reste : %4$s · Coût : %5$s</string>
+    <string name="hint_custom_case_fmt">%1$d/caisse → Total : %2$s · Coût : %3$s</string>
+    <string name="hint_unity_stock_fmt">Stock : %1$s · Coût : %2$s</string>
+    <string name="hint_meat_summary_fmt">~%1$d g/boule · Utilisé : %2$d · Reste : %3$d boules · Coût : %4$s</string>
+    <string name="hint_meat_no_boules_fmt">Utilisé : %1$d boules · Coût : %2$s</string>
+    <string name="hint_marini_summary_fmt">Utilisé : %1$s · Reste : %2$s · Coût : %3$s</string>
+    <string name="hint_weight_cost_fmt">Stock : %1$s · Coût : %2$s</string>
+
+    <string name="btn_add_custom_good">+ Ajouter une marchandise</string>
+    <string name="dialog_add_good_title">Ajouter une marchandise</string>
+    <string name="label_good_name">Nom de la marchandise</string>
+    <string name="hint_good_name">ex. Œufs, Fromage, Huile, Oignon...</string>
+    <string name="label_good_unit_type">Type d\'unité</string>
+    <string name="unit_type_kg">Poids (kg)</string>
+    <string name="unit_type_unity">Unités</string>
+    <string name="unit_type_case9">Caisse (×9)</string>
+
+    <string name="label_part1_total_cost">Coût total des marchandises</string>
+    <string name="btn_save_goods">Enregistrer les marchandises</string>
+    <string name="msg_goods_saved">Marchandises enregistrées (sauvegarde automatique active).</string>
+
+    <!-- Goods Names -->
+    <string name="goods_cheese_bread">Pain cheese</string>
+    <string name="goods_french_bread">Pain français</string>
+    <string name="goods_matlou3">Matlou3</string>
+    <string name="goods_meat">Viande hachée</string>
+    <string name="goods_lettuce">Laitue</string>
+    <string name="goods_potato">Pomme de terre</string>
+    <string name="goods_tomato">Tomate</string>
+    <string name="goods_marini">Poulet mariné (Mariné)</string>
+
+    <!-- PART 2: Achats pendant le service -->
+    <string name="title_part2_purchases">2. Achats pendant le service</string>
+    <string name="subtitle_part2_purchases">Yaourt naturel, épices, sauces et tout autre achat durant le service</string>
+    <string name="section_predefined_purchases">Produits &amp; Sauces achetés durant le service</string>
+    <string name="section_custom_purchases">Autres achats ajoutés par l\'utilisateur</string>
+    <string name="no_custom_purchases">Aucun autre achat ajouté pendant ce service.</string>
+    <string name="btn_add_custom_purchase">+ Ajouter un autre achat</string>
+    <string name="label_purchase_qty">Qté</string>
+    <string name="label_purchase_unit_price">Prix unit.</string>
+    <string name="purchase_line_cost_fmt">Total : %1$s</string>
+    <string name="label_part2_total_cost">Total achats pendant le service</string>
+    <string name="btn_save_purchases">Enregistrer les achats</string>
+    <string name="msg_purchases_saved">Achats du service enregistrés.</string>
+
+    <!-- Predefined Service Purchase Names -->
+    <string name="purchase_yaourt_naturel">Yaourt naturel</string>
+    <string name="purchase_spices">Épices</string>
+    <string name="purchase_mayonnaise">Mayonnaise</string>
+    <string name="purchase_ketchup">Ketchup</string>
+    <string name="purchase_barbecue_sauce">Sauce barbecue</string>
+
+    <!-- Add Custom Purchase / Item Dialogs -->
+    <string name="dialog_add_purchase_title">Ajouter un achat de service</string>
+    <string name="label_extra_name">Nom du produit</string>
+    <string name="hint_extra_name">ex. Fromage, Œufs, Sachets...</string>
+    <string name="label_quantity">Quantité</string>
+    <string name="label_unit_price_da">Prix unitaire (DA)</string>
+    <string name="hint_extra_price">ex. 150</string>
+    <string name="btn_add">Ajouter</string>
+    <string name="btn_cancel">Annuler</string>
+    <string name="btn_close">Fermer</string>
+    <string name="err_enter_item_name">Entrez le nom de l\'article</string>
+    <string name="err_invalid_qty">Quantité invalide</string>
+    <string name="err_invalid_price">Prix invalide</string>
+
+    <!-- PART 3: Foods (+ under each food), Custom Foods & End of Service Ticket -->
+    <string name="title_part3_sales">3. Ventes du service</string>
+    <string name="subtitle_part3_sales">Appuyez sur + sous chaque aliment vendu · Ticket &amp; PDF en fin de service</string>
+    <string name="label_live_items_sold_fmt">%1$d article(s) vendu(s)</string>
+    <string name="label_live_revenue">Recette actuelle</string>
+    <string name="section_meals">Aliments / Sandwichs</string>
+    <string name="section_juices">Boissons</string>
+    <string name="btn_add_custom_food">+ Ajouter un aliment ou une boisson</string>
+    <string name="dialog_add_food_title">Ajouter un aliment ou boisson</string>
+    <string name="label_food_name">Nom du plat ou boisson</string>
+    <string name="hint_food_name">ex. Tacos, Chawarma, Eau...</string>
+    <string name="label_food_category">Catégorie</string>
+    <string name="cat_food_meal">Plat / Sandwich</string>
+    <string name="cat_food_drink">Boisson</string>
+    <string name="label_food_bread_used">Pain déduit automatiquement</string>
+    <string name="bread_none">Aucun</string>
+    <string name="sub_custom_food">Plat personnalisé</string>
+
+    <string name="food_sold_badge_fmt">Vendu : %1$d · %2$s</string>
+    <string name="food_zero_sold">Vendu : 0</string>
+    <string name="btn_end_service_ticket">Fin de service — Ticket &amp; PDF</string>
+    <string name="btn_new_service_reset">Nouveau service (Remettre ventes &amp; achats à zéro)</string>
+
+    <!-- Meals & Drinks -->
+    <string name="meal_frite_omelette">Frite omelette</string>
+    <string name="sub_frite_omelette">Matlou3 · fromage · salade</string>
+    <string name="meal_trois_fromages">3 fromages</string>
+    <string name="sub_trois_fromages">Pain français · 3 fromages</string>
+    <string name="meal_cheese_poulet">Cheese poulet</string>
+    <string name="sub_cheese_poulet">Pain cheese · mariné</string>
+    <string name="meal_cheese_poulet_double">Cheese poulet (Doublé)</string>
+    <string name="sub_cheese_poulet_double">Pain cheese · double mariné</string>
+    <string name="meal_cheese_viande">Cheese viande</string>
+    <string name="sub_cheese_viande">Pain cheese · 1 boule</string>
+    <string name="meal_cheese_viande_double">Cheese viande (Doublé)</string>
+    <string name="sub_cheese_viande_double">Pain cheese · 2 boules</string>
+    <string name="meal_poulet_marine">Poulet mariné</string>
+    <string name="sub_poulet_marine">Pain français · mariné</string>
+    <string name="meal_complet_viande">Complet viande hachée</string>
+    <string name="sub_complet_viande">Pain français · 2 boules</string>
+    <string name="juice_coca">Coca sghira</string>
+    <string name="juice_fanta">Fanta</string>
+    <string name="juice_pepsi">Pepsi</string>
+    <string name="juice_seven_up">Seven-up</string>
+    <string name="juice_miranda">Miranda</string>
+    <string name="sub_juice">Boisson</string>
+
+    <!-- End of Service Ticket & PDF -->
+    <string name="ticket_header_title">TICKET DE FIN DE SERVICE</string>
+    <string name="ticket_date_fmt">Service du %1$s</string>
+    <string name="ticket_sec1_goods">1. MARCHANDISES DE DÉPART &amp; STOCK RESTANT</string>
+    <string name="ticket_sec2_purchases">2. ACHATS PENDANT LE SERVICE</string>
+    <string name="ticket_sec3_sales">3. DÉTAIL DES VENTES (ALIMENTS &amp; BOISSONS)</string>
+    <string name="ticket_sec4_summary">4. BILAN FINANCIER DU SERVICE</string>
+
+    <string name="ticket_goods_case_detail_fmt">%1$s caisses × %2$d = %3$s · Vendu : %4$s · Reste : %5$s</string>
+    <string name="ticket_goods_custom_case_fmt">%1$s caisses × %2$d = %3$s</string>
+    <string name="ticket_goods_unity_detail_fmt">Quantité : %1$s</string>
+    <string name="ticket_goods_meat_detail_fmt">%1$s (%2$d boules) · Utilisé : %3$d · Reste : %4$d boules</string>
+    <string name="ticket_goods_marini_detail_fmt">Initial : %1$s · Utilisé : %2$s · Reste : %3$s</string>
+    <string name="ticket_goods_weight_detail_fmt">Quantité départ : %1$s</string>
+
+    <string name="ticket_purchase_detail_fmt">Qté : %1$s × %2$s</string>
+    <string name="ticket_no_sales_yet">Aucune vente enregistrée durant ce service.</string>
+    <string name="ticket_sale_detail_fmt">%1$d × %2$s</string>
+    <string name="ticket_sales_counts_fmt">Plats : %1$d · Boissons : %2$d</string>
+
+    <string name="ticket_subtotal_goods">Sous-total marchandises</string>
+    <string name="ticket_subtotal_purchases">Sous-total achats service</string>
+    <string name="ticket_subtotal_sales">Total ventes (Recette)</string>
+
+    <string name="ticket_row_sales">Total Ventes (Recette brute)</string>
+    <string name="ticket_row_service_purchases">Achats pendant le service</string>
+    <string name="ticket_row_net_cash">Caisse nette (Ventes − Achats service)</string>
+    <string name="ticket_row_initial_goods">Coût marchandises de départ</string>
+    <string name="ticket_row_total_expenses">Total toutes dépenses</string>
+    <string name="ticket_row_net_profit">BÉNÉFICE NET FINAL</string>
+
+    <!-- PDF Table Column Headers & Buttons -->
+    <string name="pdf_col_item">Article</string>
+    <string name="pdf_col_initial">Départ</string>
+    <string name="pdf_col_used">Utilisé</string>
+    <string name="pdf_col_remaining">Restant</string>
+    <string name="pdf_col_cost">Coût</string>
+    <string name="pdf_col_qty">Qté</string>
+    <string name="pdf_col_unit_price">Prix unit.</string>
+    <string name="pdf_col_total">Total</string>
+    <string name="pdf_col_revenue">Recette</string>
+
+    <string name="btn_export_send_pdf">PDF — Envoyer (Messenger, WhatsApp...)</string>
+    <string name="btn_save_pdf_downloads">Enregistrer le PDF dans Téléchargements</string>
+    <string name="msg_pdf_saved_fmt">PDF enregistré dans Téléchargements : %1$s</string>
+    <string name="msg_pdf_error">Impossible de générer le PDF.</string>
+    <string name="btn_close_new_service">Clôturer &amp; Nouveau service</string>
+    <string name="dialog_reset_service_title">Démarrer un nouveau service ?</string>
+    <string name="dialog_reset_service_msg">Les compteurs de ventes et les achats pendant le service seront remis à zéro pour le prochain service.</string>
+    <string name="btn_confirm_reset">Nouveau service</string>
+    <string name="msg_new_service_started">Nouveau service prêt ! Ventes et achats remis à zéro.</string>
+
+    <!-- Units & Currency -->
+    <string name="currency_da_fmt">%1$s DA</string>
+    <string name="unit_kg_fmt">%1$s kg</string>
+    <string name="unit_pieces_fmt">%1$s u.</string>
+</resources>
