@@ -26,7 +26,9 @@ data class GoodsItem(
     val boulesCount: Int = 0,
     val price: Double = 0.0,
     val sortOrder: Int = 0,
-    val isCustom: Boolean = false
+    val isCustom: Boolean = false,
+    val leftoverQty: Double = 0.0,
+    val leftoverBoules: Int = 0
 ) {
     /**
      * Total bread/unit count:
@@ -109,8 +111,7 @@ data class GoodsUsageDetail(
     val usedUnitsOrKg: Double,
     val remainingUnitsOrKg: Double,
     val usedBoules: Int = 0,
-    val remainingBoules: Int = 0,
-    val hasAutoDeduction: Boolean = false
+    val remainingBoules: Int = 0
 )
 
 data class ServiceTicket(
@@ -214,6 +215,11 @@ object FoodKeys {
     }
 }
 
+/**
+ * The 3 parts (1. Initial Goods, 2. Service Purchases, 3. Sales) are completely independent.
+ * Remaining stock is entered explicitly by the user on the End-of-Service "Goods Left" page,
+ * and Used = (Initial - Left).coerceAtLeast(0).
+ */
 object TicketCalculator {
     fun buildTicket(
         goods: List<GoodsItem>,
@@ -221,71 +227,39 @@ object TicketCalculator {
         foods: List<FoodSaleItem>,
         nowMillis: Long = System.currentTimeMillis()
     ): ServiceTicket {
-        val usedBreadByKey = mutableMapOf<String, Double>()
-        var usedMeatBoules = 0
-        var usedMariniKg = 0.0
-
-        for (food in foods) {
-            if (food.soldCount <= 0) continue
-            if (food.breadKey.isNotEmpty()) {
-                usedBreadByKey[food.breadKey] =
-                    (usedBreadByKey[food.breadKey] ?: 0.0) + food.soldCount.toDouble()
-            }
-            if (food.boulesPerUnit > 0) {
-                usedMeatBoules += food.soldCount * food.boulesPerUnit
-            }
-            if (food.mariniKgPerUnit > 0.0) {
-                usedMariniKg += food.soldCount * food.mariniKgPerUnit
-            }
-        }
-
         val goodsDetails = goods.map { item ->
             when (item.mode) {
                 GoodsInputMode.PLASTIC_CASE, GoodsInputMode.BY_UNITY -> {
                     val initialUnits = item.totalUnits
-                    val used = usedBreadByKey[item.key] ?: 0.0
-                    val isAutoBread = item.key == GoodsKeys.CHEESE_BREAD ||
-                        item.key == GoodsKeys.FRENCH_BREAD ||
-                        item.key == GoodsKeys.MATLOU3 ||
-                        used > 0.0
+                    val left = item.leftoverQty.coerceAtLeast(0.0)
+                    val used = (initialUnits - left).coerceAtLeast(0.0)
                     GoodsUsageDetail(
                         item = item,
                         usedUnitsOrKg = used,
-                        remainingUnitsOrKg = initialUnits - used,
-                        hasAutoDeduction = isAutoBread
+                        remainingUnitsOrKg = left
                     )
                 }
                 GoodsInputMode.MEAT_KG_BOULES -> {
-                    val estUsedKg = if (item.boulesCount > 0) {
-                        (item.quantity / item.boulesCount.toDouble()) * usedMeatBoules
-                    } else {
-                        0.0
-                    }
+                    val leftKg = item.leftoverQty.coerceAtLeast(0.0)
+                    val usedKg = (item.quantity - leftKg).coerceAtLeast(0.0)
+                    val leftBoules = item.leftoverBoules.coerceAtLeast(0)
+                    val usedBoules = (item.boulesCount - leftBoules).coerceAtLeast(0)
                     GoodsUsageDetail(
                         item = item,
-                        usedUnitsOrKg = estUsedKg,
-                        remainingUnitsOrKg = item.quantity - estUsedKg,
-                        usedBoules = usedMeatBoules,
-                        remainingBoules = item.boulesCount - usedMeatBoules,
-                        hasAutoDeduction = true
+                        usedUnitsOrKg = usedKg,
+                        remainingUnitsOrKg = leftKg,
+                        usedBoules = usedBoules,
+                        remainingBoules = leftBoules
                     )
                 }
                 GoodsInputMode.WEIGHT_KG -> {
-                    if (item.key == GoodsKeys.MARINI) {
-                        GoodsUsageDetail(
-                            item = item,
-                            usedUnitsOrKg = usedMariniKg,
-                            remainingUnitsOrKg = item.quantity - usedMariniKg,
-                            hasAutoDeduction = true
-                        )
-                    } else {
-                        GoodsUsageDetail(
-                            item = item,
-                            usedUnitsOrKg = 0.0,
-                            remainingUnitsOrKg = item.quantity,
-                            hasAutoDeduction = false
-                        )
-                    }
+                    val leftKg = item.leftoverQty.coerceAtLeast(0.0)
+                    val usedKg = (item.quantity - leftKg).coerceAtLeast(0.0)
+                    GoodsUsageDetail(
+                        item = item,
+                        usedUnitsOrKg = usedKg,
+                        remainingUnitsOrKg = leftKg
+                    )
                 }
             }
         }

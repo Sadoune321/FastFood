@@ -31,13 +31,25 @@
     <string name="section_veggies_marini">Légumes, Mariné &amp; Autres marchandises</string>
     <string name="label_weight_kg">Poids (kg)</string>
 
-    <string name="hint_plastic_case_fmt">%1$d pains/caisse → Total : %2$s · Vendu : %3$s · Reste : %4$s · Coût : %5$s</string>
+    <string name="hint_plastic_case_fmt">%1$d pains/caisse → Total : %2$s · Coût : %3$s</string>
     <string name="hint_custom_case_fmt">%1$d/caisse → Total : %2$s · Coût : %3$s</string>
     <string name="hint_unity_stock_fmt">Stock : %1$s · Coût : %2$s</string>
-    <string name="hint_meat_summary_fmt">~%1$d g/boule · Utilisé : %2$d · Reste : %3$d boules · Coût : %4$s</string>
-    <string name="hint_meat_no_boules_fmt">Utilisé : %1$d boules · Coût : %2$s</string>
-    <string name="hint_marini_summary_fmt">Utilisé : %1$s · Reste : %2$s · Coût : %3$s</string>
+    <string name="hint_meat_summary_fmt">~%1$d g/boule · %2$d boules · Coût : %3$s</string>
+    <string name="hint_meat_no_boules_fmt">Poids : %1$s · Coût : %2$s</string>
+    <string name="hint_marini_summary_fmt">Stock : %1$s · Coût : %2$s</string>
     <string name="hint_weight_cost_fmt">Stock : %1$s · Coût : %2$s</string>
+
+    <!-- End-of-Service Goods Left Page -->
+    <string name="title_end_service_leftovers">Fin de service — Marchandises restantes</string>
+    <string name="subtitle_end_service_leftovers">Indiquez combien il reste de chaque marchandise à la fin du service (sera affiché dans le Ticket et le PDF)</string>
+    <string name="section_leftovers_list">Reste de chaque marchandise</string>
+    <string name="label_leftover_units">Reste (u.)</string>
+    <string name="label_leftover_kg">Reste (kg)</string>
+    <string name="label_leftover_boules">Reste (boules)</string>
+    <string name="leftover_row_summary_fmt">Départ : %1$s · Consommé : %2$s</string>
+    <string name="leftover_meat_summary_fmt">Départ : %1$s (%2$d b.) · Utilisé : %3$s (%4$d b.)</string>
+    <string name="btn_confirm_leftovers_show_ticket">Valider &amp; Afficher le Ticket / PDF</string>
+    <string name="btn_back_to_sales">Retour aux Ventes</string>
 
     <string name="btn_add_custom_good">+ Ajouter une marchandise</string>
     <string name="dialog_add_good_title">Ajouter une marchandise</string>
@@ -152,12 +164,10 @@
     <string name="ticket_sec3_sales">3. DÉTAIL DES VENTES (ALIMENTS &amp; BOISSONS)</string>
     <string name="ticket_sec4_summary">4. BILAN FINANCIER DU SERVICE</string>
 
-    <string name="ticket_goods_case_detail_fmt">%1$s caisses × %2$d = %3$s · Vendu : %4$s · Reste : %5$s</string>
-    <string name="ticket_goods_custom_case_fmt">%1$s caisses × %2$d = %3$s</string>
-    <string name="ticket_goods_unity_detail_fmt">Quantité : %1$s</string>
-    <string name="ticket_goods_meat_detail_fmt">%1$s (%2$d boules) · Utilisé : %3$d · Reste : %4$d boules</string>
-    <string name="ticket_goods_marini_detail_fmt">Initial : %1$s · Utilisé : %2$s · Reste : %3$s</string>
-    <string name="ticket_goods_weight_detail_fmt">Quantité départ : %1$s</string>
+    <string name="ticket_goods_case_detail_fmt">%1$s caisses × %2$d = %3$s · Utilisé : %4$s · Reste : %5$s</string>
+    <string name="ticket_goods_unity_detail_fmt">Départ : %1$s · Utilisé : %2$s · Reste : %3$s</string>
+    <string name="ticket_goods_meat_detail_fmt">Départ : %1$s (%2$d b.) · Utilisé : %3$s (%4$d b.) · Reste : %5$s (%6$d b.)</string>
+    <string name="ticket_goods_weight_detail_fmt">Départ : %1$s · Utilisé : %2$s · Reste : %3$s</string>
 
     <string name="ticket_purchase_detail_fmt">Qté : %1$s × %2$s</string>
     <string name="ticket_no_sales_yet">Aucune vente enregistrée durant ce service.</string>
@@ -192,9 +202,9 @@
     <string name="msg_pdf_error">Impossible de générer le PDF.</string>
     <string name="btn_close_new_service">Clôturer &amp; Nouveau service</string>
     <string name="dialog_reset_service_title">Démarrer un nouveau service ?</string>
-    <string name="dialog_reset_service_msg">Les compteurs de ventes et les achats pendant le service seront remis à zéro pour le prochain service.</string>
+    <string name="dialog_reset_service_msg">Les 3 parties (Marchandises, Achats service et Ventes) seront toutes remises à 0 pour le nouveau service.</string>
     <string name="btn_confirm_reset">Nouveau service</string>
-    <string name="msg_new_service_started">Nouveau service prêt ! Ventes et achats remis à zéro.</string>
+    <string name="msg_new_service_started">Nouveau service prêt ! Les 3 parties sont remises à 0.</string>
 
     <!-- Units & Currency -->
     <string name="currency_da_fmt">%1$s DA</string>

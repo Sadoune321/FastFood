@@ -16,7 +16,7 @@ import java.util.Locale
 
 /**
  * Generates a structured A4 PDF report containing formatted tables for:
- * 1. Initial Goods & Remaining Stock
+ * 1. Initial Goods, Used, & Goods Left at End of Service
  * 2. Goods Bought During Service
  * 3. Sales Details (Foods & Drinks)
  * 4. Complete Financial Summary
@@ -57,17 +57,18 @@ object PdfTicketGenerator {
         }
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = COLOR_TEXT_MAIN
-            textSize = 9.5f
+            textSize = 9.2f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
         }
         val boldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = COLOR_TEXT_MAIN
-            textSize = 9.5f
+            textSize = 9.2f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
 
         fun ensureSpace(neededHeight: Float) {
             if (y + neededHeight > PAGE_HEIGHT - MARGIN) {
+                drawFooter(canvas, pageNumber)
                 pdf.finishPage(page)
                 pageNumber += 1
                 page = pdf.startPage(
@@ -159,10 +160,10 @@ object PdfTicketGenerator {
         }
 
         // =====================================================================
-        // TABLE 1: INITIAL GOODS & REMAINING STOCK
+        // TABLE 1: INITIAL GOODS, USED & GOODS LEFT AT END OF SERVICE
         // =====================================================================
         drawSectionTitle(context.getString(R.string.ticket_sec1_goods))
-        val goodsWeights = floatArrayOf(2.2f, 2.0f, 1.3f, 1.3f, 1.5f)
+        val goodsWeights = floatArrayOf(2.1f, 2.0f, 1.4f, 1.5f, 1.5f)
         drawTableRow(
             columns = listOf(
                 context.getString(R.string.pdf_col_item),
@@ -187,28 +188,23 @@ object PdfTicketGenerator {
             when (g.mode) {
                 GoodsInputMode.PLASTIC_CASE -> {
                     initialCol = "${Formatters.formatNumber(g.casesCount)} × ${g.unitsPerCase} = ${Formatters.formatUnits(context, g.totalUnits)}"
-                    usedCol = if (gd.hasAutoDeduction) Formatters.formatUnits(context, gd.usedUnitsOrKg) else "—"
-                    leftCol = if (gd.hasAutoDeduction) Formatters.formatUnits(context, gd.remainingUnitsOrKg) else Formatters.formatUnits(context, g.totalUnits)
+                    usedCol = Formatters.formatUnits(context, gd.usedUnitsOrKg)
+                    leftCol = Formatters.formatUnits(context, gd.remainingUnitsOrKg)
                 }
                 GoodsInputMode.BY_UNITY -> {
                     initialCol = Formatters.formatUnits(context, g.totalUnits)
-                    usedCol = if (gd.hasAutoDeduction) Formatters.formatUnits(context, gd.usedUnitsOrKg) else "—"
-                    leftCol = if (gd.hasAutoDeduction) Formatters.formatUnits(context, gd.remainingUnitsOrKg) else Formatters.formatUnits(context, g.totalUnits)
+                    usedCol = Formatters.formatUnits(context, gd.usedUnitsOrKg)
+                    leftCol = Formatters.formatUnits(context, gd.remainingUnitsOrKg)
                 }
                 GoodsInputMode.MEAT_KG_BOULES -> {
                     initialCol = "${Formatters.formatKg(context, g.quantity)} (${g.boulesCount} b.)"
-                    usedCol = "${gd.usedBoules} b."
-                    leftCol = "${gd.remainingBoules} b."
+                    usedCol = "${Formatters.formatKg(context, gd.usedUnitsOrKg)} (${gd.usedBoules} b.)"
+                    leftCol = "${Formatters.formatKg(context, gd.remainingUnitsOrKg)} (${gd.remainingBoules} b.)"
                 }
                 GoodsInputMode.WEIGHT_KG -> {
                     initialCol = Formatters.formatKg(context, g.quantity)
-                    if (g.key == GoodsKeys.MARINI) {
-                        usedCol = Formatters.formatKg(context, gd.usedUnitsOrKg)
-                        leftCol = Formatters.formatKg(context, gd.remainingUnitsOrKg)
-                    } else {
-                        usedCol = "—"
-                        leftCol = Formatters.formatKg(context, g.quantity)
-                    }
+                    usedCol = Formatters.formatKg(context, gd.usedUnitsOrKg)
+                    leftCol = Formatters.formatKg(context, gd.remainingUnitsOrKg)
                 }
             }
 
@@ -392,7 +388,6 @@ object PdfTicketGenerator {
         pdf.finishPage(page)
 
         val dir = File(context.cacheDir, "tickets").apply { mkdirs() }
-        // Clean up old cached ticket PDFs beyond 10 files
         dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(10)?.forEach { it.delete() }
 
         val outFile = File(dir, "Ticket_LeBonCoin_$fileStamp.pdf")

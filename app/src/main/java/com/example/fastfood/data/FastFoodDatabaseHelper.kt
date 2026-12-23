@@ -27,12 +27,8 @@ class FastFoodDatabaseHelper(
             return
         }
         if (oldVersion < 5) {
-            // Non-destructive upgrade from v4 to v5:
-            // 1. Add is_custom columns for user-added goods and foods
             addColumnIfMissing(db, TABLE_GOODS, "is_custom", "INTEGER NOT NULL DEFAULT 0")
             addColumnIfMissing(db, TABLE_SERVICE_FOODS, "is_custom", "INTEGER NOT NULL DEFAULT 0")
-
-            // 2. Migrate BY_CASE -> PLASTIC_CASE (9 units/case for Cheese & French bread, 20 units/case for Matlou3)
             db.update(
                 TABLE_GOODS,
                 ContentValues().apply {
@@ -42,61 +38,27 @@ class FastFoodDatabaseHelper(
                 "item_key IN (?, ?)",
                 arrayOf(GoodsKeys.CHEESE_BREAD, GoodsKeys.FRENCH_BREAD)
             )
-
-            // Convert Matlou3 to plastic case of 20 breads while preserving total bread count if customized
-            var oldMatlouQty = 40.0
-            var oldMatlouPrice = 20.0
-            db.rawQuery(
-                "SELECT input_mode, quantity, cases_count, price FROM $TABLE_GOODS WHERE item_key = ?",
+            db.update(
+                TABLE_GOODS,
+                ContentValues().apply {
+                    put("input_mode", GoodsInputMode.PLASTIC_CASE.name)
+                    put("units_per_case", GoodsKeys.CASE_UNITS_MATLOU3)
+                },
+                "item_key = ?",
                 arrayOf(GoodsKeys.MATLOU3)
-            ).use { c ->
-                if (c.moveToFirst()) {
-                    val mode = c.getString(0)
-                    oldMatlouQty = c.getDouble(1)
-                    val oldCases = c.getDouble(2)
-                    oldMatlouPrice = c.getDouble(3)
-                    if (mode == "BY_UNITY") {
-                        val cases = if (oldMatlouQty > 0.0) oldMatlouQty / GoodsKeys.CASE_UNITS_MATLOU3 else 2.0
-                        val casePrice = if (oldMatlouPrice <= 50.0) {
-                            oldMatlouPrice * GoodsKeys.CASE_UNITS_MATLOU3
-                        } else {
-                            oldMatlouPrice
-                        }
-                        db.update(
-                            TABLE_GOODS,
-                            ContentValues().apply {
-                                put("input_mode", GoodsInputMode.PLASTIC_CASE.name)
-                                put("cases_count", cases)
-                                put("units_per_case", GoodsKeys.CASE_UNITS_MATLOU3)
-                                put("price", casePrice)
-                            },
-                            "item_key = ?",
-                            arrayOf(GoodsKeys.MATLOU3)
-                        )
-                    } else if (oldCases >= 0.0) {
-                        db.update(
-                            TABLE_GOODS,
-                            ContentValues().apply {
-                                put("input_mode", GoodsInputMode.PLASTIC_CASE.name)
-                                put("units_per_case", GoodsKeys.CASE_UNITS_MATLOU3)
-                            },
-                            "item_key = ?",
-                            arrayOf(GoodsKeys.MATLOU3)
-                        )
-                    }
-                }
-            }
-
-            // Catch any remaining legacy BY_CASE rows
+            )
             db.update(
                 TABLE_GOODS,
                 ContentValues().apply { put("input_mode", GoodsInputMode.PLASTIC_CASE.name) },
                 "input_mode = ?",
                 arrayOf("BY_CASE")
             )
-
-            seedDefaultData(db)
         }
+        if (oldVersion < 6) {
+            addColumnIfMissing(db, TABLE_GOODS, "leftover_qty", "REAL NOT NULL DEFAULT 0")
+            addColumnIfMissing(db, TABLE_GOODS, "leftover_boules", "INTEGER NOT NULL DEFAULT 0")
+        }
+        seedDefaultData(db)
     }
 
     private fun addColumnIfMissing(
@@ -121,7 +83,7 @@ class FastFoodDatabaseHelper(
     }
 
     private fun createTables(db: SQLiteDatabase) {
-        // Part 1: Goods (Plastic cases: Cheese=9, French=9, Matlou3=20; Meat kg & boules; Veggies/Mariné kg; + user custom items)
+        // Part 1: Goods (All initial quantities start at 0; leftover_qty & leftover_boules filled at end of service)
         db.execSQL(
             """
             CREATE TABLE IF NOT EXISTS $TABLE_GOODS (
@@ -134,12 +96,14 @@ class FastFoodDatabaseHelper(
                 boules_count INTEGER NOT NULL DEFAULT 0,
                 price REAL NOT NULL DEFAULT 0,
                 sort_order INTEGER NOT NULL,
-                is_custom INTEGER NOT NULL DEFAULT 0
+                is_custom INTEGER NOT NULL DEFAULT 0,
+                leftover_qty REAL NOT NULL DEFAULT 0,
+                leftover_boules INTEGER NOT NULL DEFAULT 0
             )
             """.trimIndent()
         )
 
-        // Part 2: Goods bought during service (Yaourt naturel, Spices, Mayonnaise, Ketchup, Barbecue + user custom items)
+        // Part 2: Goods bought during service (All quantities start at 0)
         db.execSQL(
             """
             CREATE TABLE IF NOT EXISTS $TABLE_SERVICE_PURCHASES (
@@ -154,7 +118,7 @@ class FastFoodDatabaseHelper(
             """.trimIndent()
         )
 
-        // Part 3: Foods & drinks with + counter for service sales (+ user custom items)
+        // Part 3: Foods & drinks with + counter (All sold_count start at 0)
         db.execSQL(
             """
             CREATE TABLE IF NOT EXISTS $TABLE_SERVICE_FOODS (
@@ -175,16 +139,13 @@ class FastFoodDatabaseHelper(
     }
 
     private fun seedDefaultData(db: SQLiteDatabase) {
-        // Part 1 defaults:
-        // Cheese bread: plastic case of 9 breads
-        // French bread: plastic case of 9 breads
-        // Matlou3: plastic case of 20 breads
+        // Part 1 defaults: ALL quantities start at 0 for a clean new service!
         val defaultGoods = listOf(
             GoodsItem(
                 key = GoodsKeys.CHEESE_BREAD,
                 name = "Pain cheese",
                 mode = GoodsInputMode.PLASTIC_CASE,
-                casesCount = 6.0,
+                casesCount = 0.0,
                 unitsPerCase = GoodsKeys.CASE_UNITS_STANDARD_BREAD, // 9 breads / plastic case
                 price = 180.0,
                 sortOrder = 1
@@ -193,7 +154,7 @@ class FastFoodDatabaseHelper(
                 key = GoodsKeys.FRENCH_BREAD,
                 name = "Pain français",
                 mode = GoodsInputMode.PLASTIC_CASE,
-                casesCount = 6.0,
+                casesCount = 0.0,
                 unitsPerCase = GoodsKeys.CASE_UNITS_STANDARD_BREAD, // 9 breads / plastic case
                 price = 135.0,
                 sortOrder = 2
@@ -202,7 +163,7 @@ class FastFoodDatabaseHelper(
                 key = GoodsKeys.MATLOU3,
                 name = "Matlou3",
                 mode = GoodsInputMode.PLASTIC_CASE,
-                casesCount = 3.0,
+                casesCount = 0.0,
                 unitsPerCase = GoodsKeys.CASE_UNITS_MATLOU3, // 20 breads / plastic case
                 price = 400.0,
                 sortOrder = 3
@@ -211,8 +172,8 @@ class FastFoodDatabaseHelper(
                 key = GoodsKeys.MEAT,
                 name = "Viande hachée",
                 mode = GoodsInputMode.MEAT_KG_BOULES,
-                quantity = 10.0,
-                boulesCount = 125,
+                quantity = 0.0,
+                boulesCount = 0,
                 price = 1400.0,
                 sortOrder = 4
             ),
@@ -220,7 +181,7 @@ class FastFoodDatabaseHelper(
                 key = GoodsKeys.LETTUCE,
                 name = "Laitue",
                 mode = GoodsInputMode.WEIGHT_KG,
-                quantity = 5.0,
+                quantity = 0.0,
                 price = 120.0,
                 sortOrder = 5
             ),
@@ -228,7 +189,7 @@ class FastFoodDatabaseHelper(
                 key = GoodsKeys.POTATO,
                 name = "Pomme de terre",
                 mode = GoodsInputMode.WEIGHT_KG,
-                quantity = 20.0,
+                quantity = 0.0,
                 price = 80.0,
                 sortOrder = 6
             ),
@@ -236,7 +197,7 @@ class FastFoodDatabaseHelper(
                 key = GoodsKeys.TOMATO,
                 name = "Tomate",
                 mode = GoodsInputMode.WEIGHT_KG,
-                quantity = 8.0,
+                quantity = 0.0,
                 price = 100.0,
                 sortOrder = 7
             ),
@@ -244,7 +205,7 @@ class FastFoodDatabaseHelper(
                 key = GoodsKeys.MARINI,
                 name = "Poulet mariné",
                 mode = GoodsInputMode.WEIGHT_KG,
-                quantity = 10.0,
+                quantity = 0.0,
                 price = 650.0,
                 sortOrder = 8
             )
@@ -265,12 +226,14 @@ class FastFoodDatabaseHelper(
                     put("price", g.price)
                     put("sort_order", g.sortOrder)
                     put("is_custom", 0)
+                    put("leftover_qty", 0.0)
+                    put("leftover_boules", 0)
                 },
                 SQLiteDatabase.CONFLICT_IGNORE
             )
         }
 
-        // Part 2 defaults
+        // Part 2 defaults: ALL quantities start at 0
         val defaultPurchases = listOf(
             ServicePurchaseItem(0, PurchaseKeys.YAOURT_NATUREL, "Yaourt naturel", true, 0.0, 45.0, 1),
             ServicePurchaseItem(0, PurchaseKeys.SPICES, "Épices", true, 0.0, 200.0, 2),
@@ -295,7 +258,7 @@ class FastFoodDatabaseHelper(
             )
         }
 
-        // Part 3 defaults
+        // Part 3 defaults: ALL sold_count start at 0
         val defaultFoods = listOf(
             FoodSaleItem("frite_omelette", "Frite omelette", "Matlou3 · fromage · salade", false, 150.0, 0, GoodsKeys.MATLOU3, 0, 0.0, 1),
             FoodSaleItem("trois_fromages", "3 fromages", "Pain français · 3 fromages", false, 200.0, 0, GoodsKeys.FRENCH_BREAD, 0, 0.0, 2),
@@ -335,7 +298,7 @@ class FastFoodDatabaseHelper(
     }
 
     // =========================================================================
-    // PART 1 — INITIAL GOODS (STOCK BEFORE SERVICE + USER CUSTOM GOODS)
+    // PART 1 — INITIAL GOODS & END-OF-SERVICE LEFTOVERS
     // =========================================================================
 
     fun getGoodsItems(): List<GoodsItem> {
@@ -343,7 +306,8 @@ class FastFoodDatabaseHelper(
         readableDatabase.rawQuery(
             """
             SELECT item_key, name, input_mode, cases_count, units_per_case,
-                   quantity, boules_count, price, sort_order, is_custom
+                   quantity, boules_count, price, sort_order, is_custom,
+                   leftover_qty, leftover_boules
             FROM $TABLE_GOODS
             ORDER BY is_custom ASC, sort_order ASC, rowid ASC
             """.trimIndent(),
@@ -367,7 +331,9 @@ class FastFoodDatabaseHelper(
                         boulesCount = c.getInt(6),
                         price = c.getDouble(7),
                         sortOrder = c.getInt(8),
-                        isCustom = c.getInt(9) == 1
+                        isCustom = c.getInt(9) == 1,
+                        leftoverQty = c.getDouble(10),
+                        leftoverBoules = c.getInt(11)
                     )
                 )
             }
@@ -414,6 +380,18 @@ class FastFoodDatabaseHelper(
         }
     }
 
+    fun updateGoodsLeftover(itemKey: String, leftoverQty: Double, leftoverBoules: Int = 0) {
+        writableDatabase.update(
+            TABLE_GOODS,
+            ContentValues().apply {
+                put("leftover_qty", leftoverQty.coerceAtLeast(0.0))
+                put("leftover_boules", leftoverBoules.coerceAtLeast(0))
+            },
+            "item_key = ?",
+            arrayOf(itemKey)
+        )
+    }
+
     fun addCustomGoodsItem(
         name: String,
         mode: GoodsInputMode,
@@ -443,6 +421,8 @@ class FastFoodDatabaseHelper(
                 put("price", price.coerceAtLeast(0.0))
                 put("sort_order", 500)
                 put("is_custom", 1)
+                put("leftover_qty", 0.0)
+                put("leftover_boules", 0)
             }
         )
         return key
@@ -639,13 +619,25 @@ class FastFoodDatabaseHelper(
         )
     }
 
+    /**
+     * Resets ALL 3 PARTS to 0 for a brand-new service:
+     * - Part 1: cases_count = 0, quantity = 0, boules_count = 0, leftover_qty = 0, leftover_boules = 0
+     * - Part 2: quantity = 0 on predefined purchases, removes custom one-off purchases
+     * - Part 3: sold_count = 0 on all foods and drinks
+     */
     fun resetForNewService() {
         val db = writableDatabase
         db.beginTransaction()
         try {
             db.update(
-                TABLE_SERVICE_FOODS,
-                ContentValues().apply { put("sold_count", 0) },
+                TABLE_GOODS,
+                ContentValues().apply {
+                    put("cases_count", 0.0)
+                    put("quantity", 0.0)
+                    put("boules_count", 0)
+                    put("leftover_qty", 0.0)
+                    put("leftover_boules", 0)
+                },
                 null,
                 null
             )
@@ -656,6 +648,12 @@ class FastFoodDatabaseHelper(
                 "is_predefined = 1",
                 null
             )
+            db.update(
+                TABLE_SERVICE_FOODS,
+                ContentValues().apply { put("sold_count", 0) },
+                null,
+                null
+            )
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -664,7 +662,7 @@ class FastFoodDatabaseHelper(
 
     companion object {
         const val DATABASE_NAME = "fast_food.db"
-        const val DATABASE_VERSION = 5
+        const val DATABASE_VERSION = 6
 
         const val TABLE_GOODS = "service_goods"
         const val TABLE_SERVICE_PURCHASES = "service_purchases"

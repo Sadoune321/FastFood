@@ -48,13 +48,13 @@ class ExampleUnitTest {
             price = 1400.0
         )
 
-        assertEquals(36.0, cheeseBread.totalUnits, 1e-6) // 4 * 9
+        assertEquals(36.0, cheeseBread.totalUnits, 1e-6)
         assertEquals(720.0, cheeseBread.totalCost, 1e-6)
 
-        assertEquals(45.0, frenchBread.totalUnits, 1e-6) // 5 * 9
+        assertEquals(45.0, frenchBread.totalUnits, 1e-6)
         assertEquals(675.0, frenchBread.totalCost, 1e-6)
 
-        assertEquals(60.0, matlou3.totalUnits, 1e-6) // 3 * 20
+        assertEquals(60.0, matlou3.totalUnits, 1e-6)
         assertEquals(1200.0, matlou3.totalCost, 1e-6)
 
         assertEquals(80, meat.gramsPerBoule)
@@ -62,47 +62,39 @@ class ExampleUnitTest {
     }
 
     @Test
-    fun endOfServiceTicket_includesPlasticCasesCustomItemsPurchasesAndSales() {
+    fun independentThreeParts_usesUserEnteredEndOfServiceLeftovers() {
         val goods = listOf(
-            GoodsItem(GoodsKeys.CHEESE_BREAD, "Pain cheese", GoodsInputMode.PLASTIC_CASE, casesCount = 4.0, unitsPerCase = 9, price = 180.0), // 36 u, 720 DA
-            GoodsItem(GoodsKeys.FRENCH_BREAD, "Pain français", GoodsInputMode.PLASTIC_CASE, casesCount = 4.0, unitsPerCase = 9, price = 135.0), // 36 u, 540 DA
-            GoodsItem(GoodsKeys.MATLOU3, "Matlou3", GoodsInputMode.PLASTIC_CASE, casesCount = 2.0, unitsPerCase = 20, price = 400.0), // 40 u, 800 DA
-            GoodsItem(GoodsKeys.MEAT, "Viande hachée", GoodsInputMode.MEAT_KG_BOULES, quantity = 5.0, boulesCount = 60, price = 1400.0), // 7000 DA
-            GoodsItem(GoodsKeys.MARINI, "Poulet mariné", GoodsInputMode.WEIGHT_KG, quantity = 5.0, price = 650.0), // 3250 DA
-            GoodsItem("custom_good_1", "Oeufs", GoodsInputMode.BY_UNITY, quantity = 30.0, price = 20.0, isCustom = true) // 600 DA
+            GoodsItem(GoodsKeys.CHEESE_BREAD, "Pain cheese", GoodsInputMode.PLASTIC_CASE, casesCount = 4.0, unitsPerCase = 9, price = 180.0, leftoverQty = 6.0), // 36 initial, 6 left -> 30 used
+            GoodsItem(GoodsKeys.MATLOU3, "Matlou3", GoodsInputMode.PLASTIC_CASE, casesCount = 2.0, unitsPerCase = 20, price = 400.0, leftoverQty = 10.0), // 40 initial, 10 left -> 30 used
+            GoodsItem(GoodsKeys.MEAT, "Viande hachée", GoodsInputMode.MEAT_KG_BOULES, quantity = 5.0, boulesCount = 60, price = 1400.0, leftoverQty = 1.0, leftoverBoules = 12), // 5kg(60b), left 1kg(12b) -> used 4kg(48b)
+            GoodsItem(GoodsKeys.LETTUCE, "Laitue", GoodsInputMode.WEIGHT_KG, quantity = 4.0, price = 120.0, leftoverQty = 1.5) // 4kg, 1.5kg left -> 2.5kg used
         )
-        // Initial goods = 720 + 540 + 800 + 7000 + 3250 + 600 = 12910 DA
 
         val purchases = listOf(
-            ServicePurchaseItem(1, PurchaseKeys.YAOURT_NATUREL, "Yaourt naturel", true, 4.0, 45.0, 1), // 180
-            ServicePurchaseItem(2, PurchaseKeys.SPICES, "Épices", true, 1.0, 200.0, 2), // 200
-            ServicePurchaseItem(3, "custom_p_1", "Sachets", false, 1.0, 150.0, 200) // 150
+            ServicePurchaseItem(1, PurchaseKeys.YAOURT_NATUREL, "Yaourt naturel", true, 4.0, 45.0, 1) // 180 DA
         )
-        // Service purchases = 530 DA
 
+        // Independent sales in Part 3 do NOT overwrite leftovers in Part 1
         val foods = listOf(
-            FoodSaleItem("frite_omelette", "Frite omelette", "", false, 150.0, soldCount = 15, breadKey = GoodsKeys.MATLOU3, boulesPerUnit = 0, mariniKgPerUnit = 0.0, sortOrder = 1), // 2250 DA
-            FoodSaleItem("cheese_viande", "Cheese viande", "", false, 180.0, soldCount = 20, breadKey = GoodsKeys.CHEESE_BREAD, boulesPerUnit = 1, mariniKgPerUnit = 0.0, sortOrder = 2), // 3600 DA
-            FoodSaleItem("custom_f_1", "Tacos", "", false, 400.0, soldCount = 10, breadKey = "", boulesPerUnit = 0, mariniKgPerUnit = 0.0, sortOrder = 50, isCustom = true), // 4000 DA
-            FoodSaleItem("coca_sghira", "Coca sghira", "", true, 50.0, soldCount = 20, breadKey = "", boulesPerUnit = 0, mariniKgPerUnit = 0.0, sortOrder = 101) // 1000 DA
+            FoodSaleItem("cheese_viande", "Cheese viande", "", false, 180.0, soldCount = 50, breadKey = GoodsKeys.CHEESE_BREAD, boulesPerUnit = 1, mariniKgPerUnit = 0.0, sortOrder = 1)
         )
-        // Sales = 2250 + 3600 + 4000 + 1000 = 10850 DA
 
         val ticket = TicketCalculator.buildTicket(goods, purchases, foods, nowMillis = 2000L)
-
-        assertEquals(12910.0, ticket.initialGoodsCost, 1e-6)
-        assertEquals(530.0, ticket.servicePurchasesCost, 1e-6)
-        assertEquals(13440.0, ticket.totalExpenses, 1e-6)
-        assertEquals(10850.0, ticket.totalSalesRevenue, 1e-6)
-        assertEquals(10320.0, ticket.netCashAfterServicePurchases, 1e-6)
-
         val detailByKey = ticket.goodsDetails.associateBy { it.item.key }
-        // Cheese bread: 36 initial - 20 = 16 left
-        assertEquals(16.0, detailByKey.getValue(GoodsKeys.CHEESE_BREAD).remainingUnitsOrKg, 1e-6)
-        // Matlou3: 40 initial - 15 = 25 left
-        assertEquals(25.0, detailByKey.getValue(GoodsKeys.MATLOU3).remainingUnitsOrKg, 1e-6)
-        // Meat boules: 60 initial - 20 = 40 left
-        assertEquals(40, detailByKey.getValue(GoodsKeys.MEAT).remainingBoules)
+
+        assertEquals(6.0, detailByKey.getValue(GoodsKeys.CHEESE_BREAD).remainingUnitsOrKg, 1e-6)
+        assertEquals(30.0, detailByKey.getValue(GoodsKeys.CHEESE_BREAD).usedUnitsOrKg, 1e-6)
+
+        assertEquals(10.0, detailByKey.getValue(GoodsKeys.MATLOU3).remainingUnitsOrKg, 1e-6)
+        assertEquals(30.0, detailByKey.getValue(GoodsKeys.MATLOU3).usedUnitsOrKg, 1e-6)
+
+        assertEquals(1.0, detailByKey.getValue(GoodsKeys.MEAT).remainingUnitsOrKg, 1e-6)
+        assertEquals(4.0, detailByKey.getValue(GoodsKeys.MEAT).usedUnitsOrKg, 1e-6)
+        assertEquals(12, detailByKey.getValue(GoodsKeys.MEAT).remainingBoules)
+        assertEquals(48, detailByKey.getValue(GoodsKeys.MEAT).usedBoules)
+
+        assertEquals(1.5, detailByKey.getValue(GoodsKeys.LETTUCE).remainingUnitsOrKg, 1e-6)
+        assertEquals(2.5, detailByKey.getValue(GoodsKeys.LETTUCE).usedUnitsOrKg, 1e-6)
     }
 
     @Test

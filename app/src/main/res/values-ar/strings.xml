@@ -31,13 +31,25 @@
     <string name="section_veggies_marini">الخضر والدجاج المتبل والسلع الإضافية</string>
     <string name="label_weight_kg">الوزن (كغ)</string>
 
-    <string name="hint_plastic_case_fmt">%1$d في الصندوق ← المجموع: %2$s · المباع: %3$s · المتبقي: %4$s · التكلفة: %5$s</string>
+    <string name="hint_plastic_case_fmt">%1$d في الصندوق ← المجموع: %2$s · التكلفة: %3$s</string>
     <string name="hint_custom_case_fmt">%1$d في الصندوق ← المجموع: %2$s · التكلفة: %3$s</string>
     <string name="hint_unity_stock_fmt">المخزون: %1$s · التكلفة: %2$s</string>
-    <string name="hint_meat_summary_fmt">معدل %1$d غ للكرية · المستهلك: %2$d · المتبقي: %3$d كرية · التكلفة: %4$s</string>
-    <string name="hint_meat_no_boules_fmt">المستهلك: %1$d كرية · التكلفة: %2$s</string>
-    <string name="hint_marini_summary_fmt">المستهلك: %1$s · المتبقي: %2$s · التكلفة: %3$s</string>
+    <string name="hint_meat_summary_fmt">معدل %1$d غ للكرية · %2$d كرية · التكلفة: %3$s</string>
+    <string name="hint_meat_no_boules_fmt">الوزن: %1$s · التكلفة: %2$s</string>
+    <string name="hint_marini_summary_fmt">المخزون: %1$s · التكلفة: %2$s</string>
     <string name="hint_weight_cost_fmt">المخزون: %1$s · التكلفة: %2$s</string>
+
+    <!-- End-of-Service Goods Left Page -->
+    <string name="title_end_service_leftovers">نهاية الخدمة — السلع المتبقية</string>
+    <string name="subtitle_end_service_leftovers">أدخل الكمية المتبقية من كل سلعة عند نهاية الخدمة (تظهر في التذكرة وملف PDF)</string>
+    <string name="section_leftovers_list">المتبقي من كل سلعة</string>
+    <string name="label_leftover_units">المتبقي (حبة)</string>
+    <string name="label_leftover_kg">المتبقي (كغ)</string>
+    <string name="label_leftover_boules">المتبقي (كرية)</string>
+    <string name="leftover_row_summary_fmt">البداية: %1$s · المستهلك: %2$s</string>
+    <string name="leftover_meat_summary_fmt">البداية: %1$s (%2$d كرية) · المستهلك: %3$s (%4$d كرية)</string>
+    <string name="btn_confirm_leftovers_show_ticket">تأكيد وعرض التذكرة وملف PDF</string>
+    <string name="btn_back_to_sales">العودة إلى المبيعات</string>
 
     <string name="btn_add_custom_good">+ إضافة سلعة جديدة</string>
     <string name="dialog_add_good_title">إضافة سلعة جديدة</string>
@@ -152,12 +164,10 @@
     <string name="ticket_sec3_sales">3 - تفاصيل المبيعات (الوجبات والمشروبات)</string>
     <string name="ticket_sec4_summary">4 - الحصيلة المالية للخدمة</string>
 
-    <string name="ticket_goods_case_detail_fmt">%1$s صندوق (%2$d في الصندوق) = %3$s · المباع: %4$s · المتبقي: %5$s</string>
-    <string name="ticket_goods_custom_case_fmt">%1$s صندوق (%2$d في الصندوق) = %3$s</string>
-    <string name="ticket_goods_unity_detail_fmt">الكمية: %1$s</string>
-    <string name="ticket_goods_meat_detail_fmt">%1$s (%2$d كرية) · المستهلك: %3$d · المتبقي: %4$d كرية</string>
-    <string name="ticket_goods_marini_detail_fmt">البداية: %1$s · المستهلك: %2$s · المتبقي: %3$s</string>
-    <string name="ticket_goods_weight_detail_fmt">كمية البداية: %1$s</string>
+    <string name="ticket_goods_case_detail_fmt">%1$s صندوق (%2$d في الصندوق) = %3$s · المستهلك: %4$s · المتبقي: %5$s</string>
+    <string name="ticket_goods_unity_detail_fmt">البداية: %1$s · المستهلك: %2$s · المتبقي: %3$s</string>
+    <string name="ticket_goods_meat_detail_fmt">البداية: %1$s (%2$d كرية) · المستهلك: %3$s (%4$d كرية) · المتبقي: %5$s (%6$d كرية)</string>
+    <string name="ticket_goods_weight_detail_fmt">البداية: %1$s · المستهلك: %2$s · المتبقي: %3$s</string>
 
     <string name="ticket_purchase_detail_fmt">الكمية: %1$s × %2$s</string>
     <string name="ticket_no_sales_yet">لم يتم تسجيل أي مبيعات خلال هذه الخدمة.</string>
@@ -192,9 +202,9 @@
     <string name="msg_pdf_error">تعذر إنشاء ملف PDF.</string>
     <string name="btn_close_new_service">إغلاق وبدء خدمة جديدة</string>
     <string name="dialog_reset_service_title">بدء خدمة جديدة؟</string>
-    <string name="dialog_reset_service_msg">سيتم تصفير عدادات المبيعات والمشتريات أثناء الخدمة استعداداً للخدمة القادمة.</string>
+    <string name="dialog_reset_service_msg">سيتم تصفير الأجزاء الثلاثة (السلع، مشتريات الخدمة، والمبيعات) كلها إلى 0 استعداداً للخدمة الجديدة.</string>
     <string name="btn_confirm_reset">خدمة جديدة</string>
-    <string name="msg_new_service_started">تم بدء خدمة جديدة وتصفير العدادات!</string>
+    <string name="msg_new_service_started">تم بدء خدمة جديدة! الأجزاء الثلاثة الآن عند 0.</string>
 
     <!-- Units & Currency -->
     <string name="currency_da_fmt">%1$s د.ج</string>

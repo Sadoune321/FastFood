@@ -111,6 +111,11 @@
             android:id="@+id/screenPart3Sales"
             layout="@layout/view_part3_sales"
             android:visibility="gone" />
+
+        <include
+            android:id="@+id/screenEndServiceLeftovers"
+            layout="@layout/view_end_service_leftovers"
+            android:visibility="gone" />
     </FrameLayout>
 
     <!-- Persistent 3-Part Bottom Navigation Bar -->

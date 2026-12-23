@@ -51,7 +51,8 @@ class MainActivity : AppCompatActivity() {
     private enum class AppPart {
         PART1_GOODS,
         PART2_PURCHASES,
-        PART3_SALES
+        PART3_SALES,
+        END_SERVICE_LEFTOVERS
     }
 
     private lateinit var prefs: SharedPreferences
@@ -62,6 +63,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var screenPart1Goods: View
     private lateinit var screenPart2Purchases: View
     private lateinit var screenPart3Sales: View
+    private lateinit var screenEndServiceLeftovers: View
     private lateinit var navTab1: TextView
     private lateinit var navTab2: TextView
     private lateinit var navTab3: TextView
@@ -125,6 +127,21 @@ class MainActivity : AppCompatActivity() {
 
     private val purchaseHolders = mutableListOf<PurchaseEditorHolder>()
 
+    private data class LeftoverEditorHolder(
+        val item: GoodsItem,
+        val etPrimary: EditText,
+        val etSecondaryBoules: EditText?,
+        val tvSummary: TextView
+    ) {
+        fun currentLeftQty(): Double =
+            etPrimary.text.toString().trim().replace(',', '.').toDoubleOrNull()?.coerceAtLeast(0.0) ?: 0.0
+
+        fun currentLeftBoules(): Int =
+            etSecondaryBoules?.text?.toString()?.trim()?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+    }
+
+    private val leftoverHolders = mutableListOf<LeftoverEditorHolder>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         applySavedNightMode()
@@ -149,6 +166,7 @@ class MainActivity : AppCompatActivity() {
         setupPart1GoodsScreen()
         setupPart2PurchasesScreen()
         setupPart3SalesScreen()
+        setupEndServiceLeftoversScreen()
         setupBackNavigation()
 
         navigateTo(currentPart, autoPersistPrevious = false)
@@ -166,7 +184,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     // =========================================================================
-    // THEME (BLACK MODE) & LOCALE (FR <-> AR) WITHOUT STATE CORRUPTION
+    // THEME (BLACK MODE) & LOCALE (FR <-> AR)
     // =========================================================================
 
     private fun isDarkModeEnabled(): Boolean = prefs.getBoolean(KEY_DARK_MODE, false)
@@ -215,7 +233,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupTopBarControls() {
-        // 1. Dark / Black Mode toggle
         val btnDark = findViewById<TextView>(R.id.btnToggleDarkMode)
         val darkActive = isDarkModeEnabled()
         btnDark.setText(if (darkActive) R.string.mode_light_short else R.string.mode_dark_short)
@@ -228,7 +245,6 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
-        // 2. Language toggle (FR | عربي)
         val btnFr = findViewById<TextView>(R.id.btnLangFr)
         val btnAr = findViewById<TextView>(R.id.btnLangAr)
         val isArabic = activeLanguageCode() == "ar"
@@ -253,6 +269,7 @@ class MainActivity : AppCompatActivity() {
         screenPart1Goods = findViewById(R.id.screenPart1Goods)
         screenPart2Purchases = findViewById(R.id.screenPart2Purchases)
         screenPart3Sales = findViewById(R.id.screenPart3Sales)
+        screenEndServiceLeftovers = findViewById(R.id.screenEndServiceLeftovers)
         navTab1 = findViewById(R.id.navTab1)
         navTab2 = findViewById(R.id.navTab2)
         navTab3 = findViewById(R.id.navTab3)
@@ -266,6 +283,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when (currentPart) {
+                    AppPart.END_SERVICE_LEFTOVERS -> navigateTo(AppPart.PART3_SALES)
                     AppPart.PART3_SALES -> navigateTo(AppPart.PART2_PURCHASES)
                     AppPart.PART2_PURCHASES -> navigateTo(AppPart.PART1_GOODS)
                     AppPart.PART1_GOODS -> {
@@ -280,21 +298,25 @@ class MainActivity : AppCompatActivity() {
 
     private fun persistDraftsSilently() {
         if (!::db.isInitialized) return
-        if (goodsHolders.isNotEmpty()) {
-            val validGoods = goodsHolders.mapNotNull { it.buildCurrentItemOrNull() }
-            if (validGoods.isNotEmpty()) {
-                db.saveGoodsItems(validGoods)
+        when (currentPart) {
+            AppPart.PART1_GOODS -> {
+                val validGoods = goodsHolders.mapNotNull { it.buildCurrentItemOrNull() }
+                if (validGoods.isNotEmpty()) db.saveGoodsItems(validGoods)
             }
-        }
-        if (purchaseHolders.isNotEmpty()) {
-            val updatedPurchases = purchaseHolders.mapNotNull { h ->
-                val q = h.currentQty() ?: return@mapNotNull null
-                val p = h.currentPrice() ?: return@mapNotNull null
-                h.item.copy(quantity = q, unitPrice = p)
+            AppPart.PART2_PURCHASES -> {
+                val updatedPurchases = purchaseHolders.mapNotNull { h ->
+                    val q = h.currentQty() ?: return@mapNotNull null
+                    val p = h.currentPrice() ?: return@mapNotNull null
+                    h.item.copy(quantity = q, unitPrice = p)
+                }
+                if (updatedPurchases.isNotEmpty()) db.saveServicePurchases(updatedPurchases)
             }
-            if (updatedPurchases.isNotEmpty()) {
-                db.saveServicePurchases(updatedPurchases)
+            AppPart.END_SERVICE_LEFTOVERS -> {
+                for (h in leftoverHolders) {
+                    db.updateGoodsLeftover(h.item.key, h.currentLeftQty(), h.currentLeftBoules())
+                }
             }
+            AppPart.PART3_SALES -> Unit
         }
     }
 
@@ -309,20 +331,26 @@ class MainActivity : AppCompatActivity() {
         screenPart1Goods.visibility = if (part == AppPart.PART1_GOODS) View.VISIBLE else View.GONE
         screenPart2Purchases.visibility = if (part == AppPart.PART2_PURCHASES) View.VISIBLE else View.GONE
         screenPart3Sales.visibility = if (part == AppPart.PART3_SALES) View.VISIBLE else View.GONE
+        screenEndServiceLeftovers.visibility =
+            if (part == AppPart.END_SERVICE_LEFTOVERS) View.VISIBLE else View.GONE
 
         styleBottomNavTab(navTab1, selected = part == AppPart.PART1_GOODS)
         styleBottomNavTab(navTab2, selected = part == AppPart.PART2_PURCHASES)
-        styleBottomNavTab(navTab3, selected = part == AppPart.PART3_SALES)
+        styleBottomNavTab(
+            navTab3,
+            selected = part == AppPart.PART3_SALES || part == AppPart.END_SERVICE_LEFTOVERS
+        )
 
         when (part) {
             AppPart.PART1_GOODS -> refreshPart1GoodsUi()
             AppPart.PART2_PURCHASES -> refreshPart2PurchasesUi()
             AppPart.PART3_SALES -> refreshPart3SalesUi()
+            AppPart.END_SERVICE_LEFTOVERS -> refreshEndServiceLeftoversUi()
         }
     }
 
     // =========================================================================
-    // PART 1: INITIAL GOODS (PLASTIC CASES: CHEESE ×9, FRENCH ×9, MATLOU3 ×20, MEAT & BOULES, VEGGIES + CUSTOM)
+    // PART 1: INITIAL GOODS (INDEPENDENT OF PART 2 & PART 3)
     // =========================================================================
 
     private fun setupPart1GoodsScreen() {
@@ -345,22 +373,19 @@ class MainActivity : AppCompatActivity() {
         weightsContainer.removeAllViews()
         goodsHolders.clear()
 
-        val ticketSnapshot = db.buildEndOfServiceTicket()
+        val allGoods = db.getGoodsItems()
         val inflater = LayoutInflater.from(this)
 
-        for (detail in ticketSnapshot.goodsDetails) {
-            val item = detail.item
+        for (item in allGoods) {
             when {
                 item.mode == GoodsInputMode.PLASTIC_CASE && !item.isCustom -> {
-                    // Built-in breads in plastic cases (Cheese=9, French=9, Matlou3=20)
                     addTwoInputGoodsRow(
                         inflater = inflater,
                         parent = breadsContainer,
                         item = item,
                         qtyLabel = getString(R.string.label_plastic_cases_fmt, item.unitsPerCase),
                         priceLabel = getString(R.string.label_price_per_case),
-                        initialPrimaryVal = item.casesCount,
-                        usedUnitsOrKg = detail.usedUnitsOrKg
+                        initialPrimaryVal = item.casesCount
                     )
                 }
 
@@ -380,13 +405,12 @@ class MainActivity : AppCompatActivity() {
                     etBoules.setText(item.boulesCount.toString())
                     etPrice.setText(Formatters.formatInputNumber(item.price))
 
-                    val usedBoules = detail.usedBoules
                     val holder = GoodsEditorHolder(item, etKg, etBoules, etPrice, tvHint)
-                    updateGoodsRowHint(holder, 0.0, usedBoules)
+                    updateGoodsRowHint(holder)
 
                     val watcher = simpleTextWatcher {
                         holder.buildCurrentItemOrNull()?.let { db.updateSingleGoodsItem(it) }
-                        updateGoodsRowHint(holder, 0.0, usedBoules)
+                        updateGoodsRowHint(holder)
                         updatePart1TotalHeader()
                     }
                     etKg.addTextChangedListener(watcher)
@@ -421,8 +445,7 @@ class MainActivity : AppCompatActivity() {
                         item = item,
                         qtyLabel = qtyLbl,
                         priceLabel = priceLbl,
-                        initialPrimaryVal = initVal,
-                        usedUnitsOrKg = detail.usedUnitsOrKg
+                        initialPrimaryVal = initVal
                     )
                 }
             }
@@ -437,8 +460,7 @@ class MainActivity : AppCompatActivity() {
         item: GoodsItem,
         qtyLabel: String,
         priceLabel: String,
-        initialPrimaryVal: Double,
-        usedUnitsOrKg: Double
+        initialPrimaryVal: Double
     ) {
         val row = inflater.inflate(R.layout.item_goods_two_inputs, parent, false)
         row.findViewById<TextView>(R.id.tvGoodsName).text = item.localizedName(this)
@@ -454,11 +476,11 @@ class MainActivity : AppCompatActivity() {
         etPrice.setText(Formatters.formatInputNumber(item.price))
 
         val holder = GoodsEditorHolder(item, etQty, null, etPrice, tvHint)
-        updateGoodsRowHint(holder, usedUnitsOrKg, 0)
+        updateGoodsRowHint(holder)
 
         val watcher = simpleTextWatcher {
             holder.buildCurrentItemOrNull()?.let { db.updateSingleGoodsItem(it) }
-            updateGoodsRowHint(holder, usedUnitsOrKg, 0)
+            updateGoodsRowHint(holder)
             updatePart1TotalHeader()
         }
         etQty.addTextChangedListener(watcher)
@@ -479,19 +501,16 @@ class MainActivity : AppCompatActivity() {
         goodsHolders.add(holder)
     }
 
-    private fun updateGoodsRowHint(holder: GoodsEditorHolder, usedUnitsOrKg: Double, usedBoules: Int) {
+    private fun updateGoodsRowHint(holder: GoodsEditorHolder) {
         val current = holder.buildCurrentItemOrNull() ?: holder.baseItem
         holder.tvHint.text = when (current.mode) {
             GoodsInputMode.PLASTIC_CASE -> {
                 val totalUnits = current.totalUnits
                 if (!current.isCustom) {
-                    val left = totalUnits - usedUnitsOrKg
                     getString(
                         R.string.hint_plastic_case_fmt,
                         current.unitsPerCase,
                         Formatters.formatUnits(this, totalUnits),
-                        Formatters.formatUnits(this, usedUnitsOrKg),
-                        Formatters.formatUnits(this, left),
                         Formatters.formatDa(this, current.totalCost)
                     )
                 } else {
@@ -512,38 +531,26 @@ class MainActivity : AppCompatActivity() {
             }
             GoodsInputMode.MEAT_KG_BOULES -> {
                 if (current.boulesCount > 0) {
-                    val leftBoules = current.boulesCount - usedBoules
                     getString(
                         R.string.hint_meat_summary_fmt,
                         current.gramsPerBoule,
-                        usedBoules,
-                        leftBoules,
+                        current.boulesCount,
                         Formatters.formatDa(this, current.totalCost)
                     )
                 } else {
                     getString(
                         R.string.hint_meat_no_boules_fmt,
-                        usedBoules,
+                        Formatters.formatKg(this, current.quantity),
                         Formatters.formatDa(this, current.totalCost)
                     )
                 }
             }
             GoodsInputMode.WEIGHT_KG -> {
-                if (current.key == GoodsKeys.MARINI) {
-                    val leftKg = current.quantity - usedUnitsOrKg
-                    getString(
-                        R.string.hint_marini_summary_fmt,
-                        Formatters.formatKg(this, usedUnitsOrKg),
-                        Formatters.formatKg(this, leftKg),
-                        Formatters.formatDa(this, current.totalCost)
-                    )
-                } else {
-                    getString(
-                        R.string.hint_weight_cost_fmt,
-                        Formatters.formatKg(this, current.quantity),
-                        Formatters.formatDa(this, current.totalCost)
-                    )
-                }
+                getString(
+                    R.string.hint_weight_cost_fmt,
+                    Formatters.formatKg(this, current.quantity),
+                    Formatters.formatDa(this, current.totalCost)
+                )
             }
         }
     }
@@ -657,7 +664,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     // =========================================================================
-    // PART 2: GOODS BOUGHT DURING THE SERVICE (PREDEFINED + USER CUSTOM PURCHASES)
+    // PART 2: GOODS BOUGHT DURING THE SERVICE (INDEPENDENT)
     // =========================================================================
 
     private fun setupPart2PurchasesScreen() {
@@ -837,7 +844,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     // =========================================================================
-    // PART 3: FOODS WITH + SIGN UNDER EACH FOOD, USER CUSTOM FOODS & PDF TICKET
+    // PART 3: FOODS WITH + SIGN UNDER EACH FOOD (INDEPENDENT)
     // =========================================================================
 
     private fun setupPart3SalesScreen() {
@@ -847,7 +854,8 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<TextView>(R.id.btnEndServiceTicket).setOnClickListener {
             persistDraftsSilently()
-            showEndOfServiceTicketDialog()
+            // Open the dedicated End-of-Service "Goods Left" page first before displaying Ticket & PDF
+            navigateTo(AppPart.END_SERVICE_LEFTOVERS)
         }
 
         findViewById<TextView>(R.id.btnNewServiceReset).setOnClickListener {
@@ -985,23 +993,15 @@ class MainActivity : AppCompatActivity() {
         val chipMeal = view.findViewById<TextView>(R.id.chipCatMeal)
         val chipDrink = view.findViewById<TextView>(R.id.chipCatDrink)
         val layoutBread = view.findViewById<View>(R.id.layoutCustomFoodBread)
-        val chipBreadNone = view.findViewById<TextView>(R.id.chipBreadNone)
-        val chipBreadCheese = view.findViewById<TextView>(R.id.chipBreadCheese)
-        val chipBreadFrench = view.findViewById<TextView>(R.id.chipBreadFrench)
-        val chipBreadMatlou = view.findViewById<TextView>(R.id.chipBreadMatlou)
         val etPrice = view.findViewById<EditText>(R.id.etCustomFoodPrice)
 
-        var isDrink = false
-        var selectedBreadKey = ""
+        // Independent parts: hide bread deduction selector
+        layoutBread.visibility = View.GONE
 
+        var isDrink = false
         fun refreshChips() {
             styleOptionChip(chipMeal, !isDrink)
             styleOptionChip(chipDrink, isDrink)
-            layoutBread.visibility = if (isDrink) View.GONE else View.VISIBLE
-            styleOptionChip(chipBreadNone, selectedBreadKey.isEmpty())
-            styleOptionChip(chipBreadCheese, selectedBreadKey == GoodsKeys.CHEESE_BREAD)
-            styleOptionChip(chipBreadFrench, selectedBreadKey == GoodsKeys.FRENCH_BREAD)
-            styleOptionChip(chipBreadMatlou, selectedBreadKey == GoodsKeys.MATLOU3)
         }
         refreshChips()
 
@@ -1011,22 +1011,6 @@ class MainActivity : AppCompatActivity() {
         }
         chipDrink.setOnClickListener {
             isDrink = true
-            refreshChips()
-        }
-        chipBreadNone.setOnClickListener {
-            selectedBreadKey = ""
-            refreshChips()
-        }
-        chipBreadCheese.setOnClickListener {
-            selectedBreadKey = GoodsKeys.CHEESE_BREAD
-            refreshChips()
-        }
-        chipBreadFrench.setOnClickListener {
-            selectedBreadKey = GoodsKeys.FRENCH_BREAD
-            refreshChips()
-        }
-        chipBreadMatlou.setOnClickListener {
-            selectedBreadKey = GoodsKeys.MATLOU3
             refreshChips()
         }
 
@@ -1055,7 +1039,7 @@ class MainActivity : AppCompatActivity() {
                     name = name,
                     isDrink = isDrink,
                     price = price,
-                    breadKey = if (isDrink) "" else selectedBreadKey
+                    breadKey = ""
                 )
                 refreshPart3SalesUi()
                 dialog.dismiss()
@@ -1075,7 +1059,118 @@ class MainActivity : AppCompatActivity() {
     }
 
     // =========================================================================
-    // END-OF-SERVICE DETAILED TICKET & PDF EXPORT (MESSENGER, WHATSAPP, DOWNLOADS)
+    // END-OF-SERVICE "GOODS LEFT" PAGE (APPEARS BEFORE TICKET & INCLUDED IN PDF)
+    // =========================================================================
+
+    private fun setupEndServiceLeftoversScreen() {
+        findViewById<TextView>(R.id.btnShowTicketAfterLeftovers).setOnClickListener {
+            persistDraftsSilently()
+            hideKeyboard()
+            showEndOfServiceTicketDialog()
+        }
+
+        findViewById<TextView>(R.id.btnBackFromLeftovers).setOnClickListener {
+            navigateTo(AppPart.PART3_SALES)
+        }
+    }
+
+    private fun refreshEndServiceLeftoversUi() {
+        val container = findViewById<LinearLayout>(R.id.containerEndServiceLeftovers)
+        container.removeAllViews()
+        leftoverHolders.clear()
+
+        val goods = db.getGoodsItems()
+        val inflater = LayoutInflater.from(this)
+
+        for (item in goods) {
+            val row = inflater.inflate(R.layout.item_leftover_input_row, container, false)
+            val tvName = row.findViewById<TextView>(R.id.tvLeftoverName)
+            val tvSummary = row.findViewById<TextView>(R.id.tvLeftoverSummary)
+            val tvPrimaryLabel = row.findViewById<TextView>(R.id.tvLeftoverPrimaryLabel)
+            val etPrimary = row.findViewById<EditText>(R.id.etLeftoverPrimary).apply { isSaveEnabled = false }
+            val layoutSecondary = row.findViewById<View>(R.id.layoutLeftoverSecondary)
+            val tvSecondaryLabel = row.findViewById<TextView>(R.id.tvLeftoverSecondaryLabel)
+            val etSecondary = row.findViewById<EditText>(R.id.etLeftoverSecondary).apply { isSaveEnabled = false }
+
+            tvName.text = item.localizedName(this)
+            etPrimary.setText(Formatters.formatInputNumber(item.leftoverQty))
+
+            when (item.mode) {
+                GoodsInputMode.PLASTIC_CASE, GoodsInputMode.BY_UNITY -> {
+                    tvPrimaryLabel.setText(R.string.label_leftover_units)
+                    layoutSecondary.visibility = View.GONE
+                }
+                GoodsInputMode.MEAT_KG_BOULES -> {
+                    tvPrimaryLabel.setText(R.string.label_leftover_kg)
+                    layoutSecondary.visibility = View.VISIBLE
+                    tvSecondaryLabel.setText(R.string.label_leftover_boules)
+                    etSecondary.setText(item.leftoverBoules.toString())
+                }
+                GoodsInputMode.WEIGHT_KG -> {
+                    tvPrimaryLabel.setText(R.string.label_leftover_kg)
+                    layoutSecondary.visibility = View.GONE
+                }
+            }
+
+            val holder = LeftoverEditorHolder(
+                item = item,
+                etPrimary = etPrimary,
+                etSecondaryBoules = if (item.mode == GoodsInputMode.MEAT_KG_BOULES) etSecondary else null,
+                tvSummary = tvSummary
+            )
+            updateLeftoverRowSummary(holder)
+
+            val watcher = simpleTextWatcher {
+                db.updateGoodsLeftover(item.key, holder.currentLeftQty(), holder.currentLeftBoules())
+                updateLeftoverRowSummary(holder)
+            }
+            etPrimary.addTextChangedListener(watcher)
+            if (item.mode == GoodsInputMode.MEAT_KG_BOULES) {
+                etSecondary.addTextChangedListener(watcher)
+            }
+
+            container.addView(row)
+            leftoverHolders.add(holder)
+        }
+    }
+
+    private fun updateLeftoverRowSummary(holder: LeftoverEditorHolder) {
+        val item = holder.item
+        val leftQty = holder.currentLeftQty()
+        holder.tvSummary.text = when (item.mode) {
+            GoodsInputMode.PLASTIC_CASE, GoodsInputMode.BY_UNITY -> {
+                val used = (item.totalUnits - leftQty).coerceAtLeast(0.0)
+                getString(
+                    R.string.leftover_row_summary_fmt,
+                    Formatters.formatUnits(this, item.totalUnits),
+                    Formatters.formatUnits(this, used)
+                )
+            }
+            GoodsInputMode.MEAT_KG_BOULES -> {
+                val leftBoules = holder.currentLeftBoules()
+                val usedKg = (item.quantity - leftQty).coerceAtLeast(0.0)
+                val usedBoules = (item.boulesCount - leftBoules).coerceAtLeast(0)
+                getString(
+                    R.string.leftover_meat_summary_fmt,
+                    Formatters.formatKg(this, item.quantity),
+                    item.boulesCount,
+                    Formatters.formatKg(this, usedKg),
+                    usedBoules
+                )
+            }
+            GoodsInputMode.WEIGHT_KG -> {
+                val usedKg = (item.quantity - leftQty).coerceAtLeast(0.0)
+                getString(
+                    R.string.leftover_row_summary_fmt,
+                    Formatters.formatKg(this, item.quantity),
+                    Formatters.formatKg(this, usedKg)
+                )
+            }
+        }
+    }
+
+    // =========================================================================
+    // END-OF-SERVICE DETAILED TICKET & PDF EXPORT
     // =========================================================================
 
     private fun showEndOfServiceTicketDialog() {
@@ -1088,56 +1183,40 @@ class MainActivity : AppCompatActivity() {
         view.findViewById<TextView>(R.id.tvTicketDateTime).text =
             getString(R.string.ticket_date_fmt, dateStr)
 
-        // 1. Initial Goods & Remaining Stock
+        // 1. Initial Goods, Used & Goods Left
         val goodsContainer = view.findViewById<LinearLayout>(R.id.containerTicketGoods)
         for (gDetail in ticket.goodsDetails) {
             val g = gDetail.item
             val subText = when (g.mode) {
-                GoodsInputMode.PLASTIC_CASE -> {
-                    if (gDetail.hasAutoDeduction) {
-                        getString(
-                            R.string.ticket_goods_case_detail_fmt,
-                            Formatters.formatNumber(g.casesCount),
-                            g.unitsPerCase,
-                            Formatters.formatUnits(this, g.totalUnits),
-                            Formatters.formatUnits(this, gDetail.usedUnitsOrKg),
-                            Formatters.formatUnits(this, gDetail.remainingUnitsOrKg)
-                        )
-                    } else {
-                        getString(
-                            R.string.ticket_goods_custom_case_fmt,
-                            Formatters.formatNumber(g.casesCount),
-                            g.unitsPerCase,
-                            Formatters.formatUnits(this, g.totalUnits)
-                        )
-                    }
-                }
+                GoodsInputMode.PLASTIC_CASE -> getString(
+                    R.string.ticket_goods_case_detail_fmt,
+                    Formatters.formatNumber(g.casesCount),
+                    g.unitsPerCase,
+                    Formatters.formatUnits(this, g.totalUnits),
+                    Formatters.formatUnits(this, gDetail.usedUnitsOrKg),
+                    Formatters.formatUnits(this, gDetail.remainingUnitsOrKg)
+                )
                 GoodsInputMode.BY_UNITY -> getString(
                     R.string.ticket_goods_unity_detail_fmt,
-                    Formatters.formatUnits(this, g.totalUnits)
+                    Formatters.formatUnits(this, g.totalUnits),
+                    Formatters.formatUnits(this, gDetail.usedUnitsOrKg),
+                    Formatters.formatUnits(this, gDetail.remainingUnitsOrKg)
                 )
                 GoodsInputMode.MEAT_KG_BOULES -> getString(
                     R.string.ticket_goods_meat_detail_fmt,
                     Formatters.formatKg(this, g.quantity),
                     g.boulesCount,
+                    Formatters.formatKg(this, gDetail.usedUnitsOrKg),
                     gDetail.usedBoules,
+                    Formatters.formatKg(this, gDetail.remainingUnitsOrKg),
                     gDetail.remainingBoules
                 )
-                GoodsInputMode.WEIGHT_KG -> {
-                    if (g.key == GoodsKeys.MARINI) {
-                        getString(
-                            R.string.ticket_goods_marini_detail_fmt,
-                            Formatters.formatKg(this, g.quantity),
-                            Formatters.formatKg(this, gDetail.usedUnitsOrKg),
-                            Formatters.formatKg(this, gDetail.remainingUnitsOrKg)
-                        )
-                    } else {
-                        getString(
-                            R.string.ticket_goods_weight_detail_fmt,
-                            Formatters.formatKg(this, g.quantity)
-                        )
-                    }
-                }
+                GoodsInputMode.WEIGHT_KG -> getString(
+                    R.string.ticket_goods_weight_detail_fmt,
+                    Formatters.formatKg(this, g.quantity),
+                    Formatters.formatKg(this, gDetail.usedUnitsOrKg),
+                    Formatters.formatKg(this, gDetail.remainingUnitsOrKg)
+                )
             }
             addTicketDetailRow(
                 inflater = inflater,
@@ -1336,9 +1415,16 @@ class MainActivity : AppCompatActivity() {
             .setMessage(R.string.dialog_reset_service_msg)
             .setNegativeButton(R.string.btn_cancel, null)
             .setPositiveButton(R.string.btn_confirm_reset) { _, _ ->
+                // Clear in-memory holders BEFORE reset so old UI drafts can never write back!
+                goodsHolders.clear()
+                purchaseHolders.clear()
+                leftoverHolders.clear()
+
                 db.resetForNewService()
                 onResetComplete?.invoke()
-                refreshPart3SalesUi()
+
+                // Return to Part 1 with ALL 3 parts freshly at 0
+                navigateTo(AppPart.PART1_GOODS, autoPersistPrevious = false)
                 Toast.makeText(this, R.string.msg_new_service_started, Toast.LENGTH_SHORT).show()
             }
             .show()
