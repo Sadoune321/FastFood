@@ -355,9 +355,9 @@ object PdfTicketGenerator {
         val sumWeights = floatArrayOf(5.0f, 2.5f)
         val summaryRows = listOf(
             Triple(context.getString(R.string.ticket_row_sales), Formatters.formatDa(context, ticket.totalSalesRevenue), false),
-            Triple(context.getString(R.string.ticket_row_service_purchases), "- ${Formatters.formatDa(context, ticket.servicePurchasesCost)}", false),
+            Triple(context.getString(R.string.ticket_row_service_purchases), Formatters.formatNegativeDa(context, ticket.servicePurchasesCost), false),
             Triple(context.getString(R.string.ticket_row_net_cash), Formatters.formatDa(context, ticket.netCashAfterServicePurchases), true),
-            Triple(context.getString(R.string.ticket_row_initial_goods), "- ${Formatters.formatDa(context, ticket.initialGoodsCost)}", false),
+            Triple(context.getString(R.string.ticket_row_initial_goods), Formatters.formatNegativeDa(context, ticket.initialGoodsCost), false),
             Triple(context.getString(R.string.ticket_row_total_expenses), Formatters.formatDa(context, ticket.totalExpenses), false)
         )
         summaryRows.forEachIndexed { idx, (label, amountStr, bold) ->

@@ -306,10 +306,18 @@ object Formatters {
         }
     }
 
+    private const val LRI = "\u2066"
+    private const val PDI = "\u2069"
+
+    fun wrapLtr(numericText: String): String = "$LRI$numericText$PDI"
+
     fun formatDa(amount: Double): String = "${formatAmountNumber(amount)} DA"
 
     fun formatDa(context: Context, amount: Double): String =
-        context.getString(R.string.currency_da_fmt, formatAmountNumber(amount))
+        context.getString(R.string.currency_da_fmt, wrapLtr(formatAmountNumber(amount)))
+
+    fun formatNegativeDa(context: Context, amount: Double): String =
+        context.getString(R.string.currency_da_fmt, wrapLtr("- ${formatAmountNumber(abs(amount))}"))
 
     fun formatKg(value: Double): String {
         val df = DecimalFormat("0.##", symbols)
@@ -318,7 +326,7 @@ object Formatters {
 
     fun formatKg(context: Context, value: Double): String {
         val df = DecimalFormat("0.##", symbols)
-        return context.getString(R.string.unit_kg_fmt, df.format(value))
+        return context.getString(R.string.unit_kg_fmt, wrapLtr(df.format(value)))
     }
 
     fun formatNumber(value: Double): String {
@@ -328,7 +336,7 @@ object Formatters {
 
     fun formatUnits(context: Context, value: Double): String {
         val df = DecimalFormat("0.#", symbols)
-        return context.getString(R.string.unit_pieces_fmt, df.format(value))
+        return context.getString(R.string.unit_pieces_fmt, wrapLtr(df.format(value)))
     }
 
     fun formatInputNumber(value: Double): String {

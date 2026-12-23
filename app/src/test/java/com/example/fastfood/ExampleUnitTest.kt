@@ -102,5 +102,6 @@ class ExampleUnitTest {
         assertEquals("1 880 DA", Formatters.formatDa(1880.0))
         assertEquals("140 DA", Formatters.formatDa(140.0))
         assertEquals("3.2 kg", Formatters.formatKg(3.2))
+        assertEquals("\u20661 880\u2069", Formatters.wrapLtr("1 880"))
     }
 }

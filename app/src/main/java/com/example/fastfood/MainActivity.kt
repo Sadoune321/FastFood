@@ -1285,11 +1285,11 @@ class MainActivity : AppCompatActivity() {
         view.findViewById<TextView>(R.id.tvTicketSumSales).text =
             Formatters.formatDa(this, ticket.totalSalesRevenue)
         view.findViewById<TextView>(R.id.tvTicketSumPurchases).text =
-            "- " + Formatters.formatDa(this, ticket.servicePurchasesCost)
+            Formatters.formatNegativeDa(this, ticket.servicePurchasesCost)
         view.findViewById<TextView>(R.id.tvTicketSumNetCash).text =
             Formatters.formatDa(this, ticket.netCashAfterServicePurchases)
         view.findViewById<TextView>(R.id.tvTicketSumGoods).text =
-            "- " + Formatters.formatDa(this, ticket.initialGoodsCost)
+            Formatters.formatNegativeDa(this, ticket.initialGoodsCost)
         view.findViewById<TextView>(R.id.tvTicketSumExpenses).text =
             Formatters.formatDa(this, ticket.totalExpenses)
 
